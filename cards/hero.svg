@@ -26,24 +26,24 @@ text{shape-rendering:crispEdges}
   </pattern>
 </defs>
 
-<rect x="8" y="4" width="868" height="334" fill="#07080d" opacity="0.65"/><rect x="4" y="8" width="876" height="326" fill="#07080d" opacity="0.65"/><rect x="4" y="0" width="868" height="334" fill="#07080d"/><rect x="0" y="4" width="876" height="326" fill="#07080d"/><rect x="6" y="2" width="864" height="330" fill="#f4efe6"/><rect x="2" y="6" width="872" height="322" fill="#f4efe6"/><rect x="4" y="4" width="868" height="326" fill="#f4efe6"/><rect x="6" y="6" width="864" height="322" fill="#5c668a"/><rect x="9" y="9" width="858" height="316" fill="#121420"/><rect x="13" y="13" width="3" height="3" fill="#5c668a"/><rect x="860" y="13" width="3" height="3" fill="#5c668a"/><rect x="13" y="318" width="3" height="3" fill="#5c668a"/><rect x="860" y="318" width="3" height="3" fill="#5c668a"/>
+<defs><linearGradient id="rpg_grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f3e99"/><stop offset="52%" stop-color="#112466"/><stop offset="100%" stop-color="#081136"/></linearGradient><pattern id="rpg_dither" width="4" height="4" patternUnits="userSpaceOnUse"><rect x="0" y="0" width="2" height="2" fill="#ffffff" opacity="0.035"/><rect x="2" y="2" width="2" height="2" fill="#000000" opacity="0.08"/></pattern></defs><rect x="8" y="4" width="868" height="334" fill="#050714" opacity="0.7"/><rect x="4" y="8" width="876" height="326" fill="#050714" opacity="0.7"/><rect x="4" y="0" width="868" height="334" fill="#050714"/><rect x="0" y="4" width="876" height="326" fill="#050714"/><rect x="6" y="2" width="864" height="330" fill="#f8f4ec"/><rect x="2" y="6" width="872" height="322" fill="#f8f4ec"/><rect x="4" y="4" width="868" height="326" fill="#f8f4ec"/><rect x="6" y="6" width="864" height="322" fill="#7e95e0"/><rect x="9" y="9" width="858" height="316" fill="url(#rpg_grad)"/><rect x="9" y="9" width="858" height="316" fill="url(#rpg_dither)"/><rect x="9" y="9" width="858" height="2" fill="#ffffff" opacity="0.14"/><rect x="13" y="13" width="3" height="3" fill="#7e95e0"/><rect x="860" y="13" width="3" height="3" fill="#7e95e0"/><rect x="13" y="318" width="3" height="3" fill="#7e95e0"/><rect x="860" y="318" width="3" height="3" fill="#7e95e0"/>
 <rect x="9" y="9" width="858" height="316" fill="url(#scanlines)"/>
 
 <!-- Top HUD Strip -->
 <g class="f" style="animation-delay:0.05s">
   <rect x="36" y="29" width="4" height="2" fill="#ff6b81"/><rect x="42" y="29" width="4" height="2" fill="#ff6b81"/><rect x="34" y="31" width="14" height="2" fill="#ff6b81"/><rect x="34" y="33" width="2" height="2" fill="#ff6b81"/><rect x="36" y="33" width="2" height="2" fill="#ffffff"/><rect x="38" y="33" width="10" height="2" fill="#ff6b81"/><rect x="36" y="35" width="10" height="2" fill="#ff6b81"/><rect x="38" y="37" width="6" height="2" fill="#ff6b81"/><rect x="40" y="39" width="2" height="2" fill="#ff6b81"/>
-  <text x="54" y="40" font-family="'Silkscreen', monospace" font-size="11" fill="#9aa5ce">PLAYER 1  //  SAVE SLOT #01</text>
+  <text x="54" y="40" font-family="'Silkscreen', monospace" font-size="11" fill="#aebcf0">PLAYER 1  //  SAVE SLOT #01</text>
   <text x="838" y="40" text-anchor="end" font-family="'Silkscreen', monospace" font-size="11" fill="#ffd166" class="blink">PRESS START &#9660;</text>
-  <line x1="32" y1="52" x2="842" y2="52" stroke="#2f3654" stroke-width="2" stroke-dasharray="6 4"/>
+  <line x1="32" y1="52" x2="842" y2="52" stroke="#3750a3" stroke-width="2" stroke-dasharray="6 4"/>
 </g>
 
 <!-- Left Column: Name + Class + Compact RPG Bars -->
 <g class="r" style="animation-delay:0.15s">
   <!-- Pixel shadow title -->
-  <text x="38" y="109" font-family="'Press Start 2P', monospace" font-size="36" fill="#07080d">VANSH</text>
-  <text x="34" y="105" font-family="'Press Start 2P', monospace" font-size="36" fill="#f4efe6">VANSH</text>
+  <text x="38" y="109" font-family="'Press Start 2P', monospace" font-size="36" fill="#050714">VANSH</text>
+  <text x="34" y="105" font-family="'Press Start 2P', monospace" font-size="36" fill="#f8f4ec">VANSH</text>
 
-  <text x="38" y="152" font-family="'Press Start 2P', monospace" font-size="32" fill="#07080d">KALAWATIA</text>
+  <text x="38" y="152" font-family="'Press Start 2P', monospace" font-size="32" fill="#050714">KALAWATIA</text>
   <text x="34" y="148" font-family="'Press Start 2P', monospace" font-size="32" fill="#ffd166">KALAWATIA</text>
 
   <text x="34" y="177" font-family="'Silkscreen', monospace" font-size="12" fill="#5eead4">&gt; CLASS: PYTHON BACKEND MAGE  [LV.2]</text>
@@ -52,37 +52,38 @@ text{shape-rendering:crispEdges}
 <!-- RPG Stat Bars (Clean & Funny) -->
 <g class="r" style="animation-delay:0.30s">
   <text x="34" y="209" font-family="'Silkscreen', monospace" font-size="11" fill="#4ade80">HP</text>
-  <rect x="70" y="197" width="220" height="15" fill="#5c668a"/><rect x="72" y="199" width="216" height="11" fill="#0e101a"/><rect x="74.0" y="201" width="19.4" height="7" fill="#4ade80"/><rect x="74.0" y="201" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="95.4" y="201" width="19.4" height="7" fill="#4ade80"/><rect x="95.4" y="201" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="116.8" y="201" width="19.4" height="7" fill="#4ade80"/><rect x="116.8" y="201" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="138.2" y="201" width="19.4" height="7" fill="#4ade80"/><rect x="138.2" y="201" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="159.6" y="201" width="19.4" height="7" fill="#4ade80"/><rect x="159.6" y="201" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="181.0" y="201" width="19.4" height="7" fill="#4ade80"/><rect x="181.0" y="201" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="202.4" y="201" width="19.4" height="7" fill="#4ade80"/><rect x="202.4" y="201" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="223.8" y="201" width="19.4" height="7" fill="#4ade80"/><rect x="223.8" y="201" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="245.2" y="201" width="19.4" height="7" fill="#4ade80"/><rect x="245.2" y="201" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="266.6" y="201" width="19.4" height="7" fill="#4ade80"/><rect x="266.6" y="201" width="19.4" height="2" fill="#ffffff" opacity="0.3"/>
-  <text x="302" y="209" font-family="'VT323', monospace" font-size="18" fill="#f4efe6">99/100 (CAFFEINATED)</text>
+  <rect x="70" y="197" width="220" height="15" fill="#7e95e0"/><rect x="72" y="199" width="216" height="11" fill="#060b24"/><rect x="74.0" y="201" width="19.4" height="7" fill="#4ade80"/><rect x="74.0" y="201" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="95.4" y="201" width="19.4" height="7" fill="#4ade80"/><rect x="95.4" y="201" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="116.8" y="201" width="19.4" height="7" fill="#4ade80"/><rect x="116.8" y="201" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="138.2" y="201" width="19.4" height="7" fill="#4ade80"/><rect x="138.2" y="201" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="159.6" y="201" width="19.4" height="7" fill="#4ade80"/><rect x="159.6" y="201" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="181.0" y="201" width="19.4" height="7" fill="#4ade80"/><rect x="181.0" y="201" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="202.4" y="201" width="19.4" height="7" fill="#4ade80"/><rect x="202.4" y="201" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="223.8" y="201" width="19.4" height="7" fill="#4ade80"/><rect x="223.8" y="201" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="245.2" y="201" width="19.4" height="7" fill="#4ade80"/><rect x="245.2" y="201" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="266.6" y="201" width="19.4" height="7" fill="#4ade80"/><rect x="266.6" y="201" width="19.4" height="2" fill="#ffffff" opacity="0.3"/>
+  <text x="302" y="209" font-family="'VT323', monospace" font-size="18" fill="#f8f4ec">99/100 (CAFFEINATED)</text>
 
   <text x="34" y="233" font-family="'Silkscreen', monospace" font-size="11" fill="#5eead4">MP</text>
-  <rect x="70" y="221" width="220" height="15" fill="#5c668a"/><rect x="72" y="223" width="216" height="11" fill="#0e101a"/><rect x="74.0" y="225" width="19.4" height="7" fill="#5eead4"/><rect x="74.0" y="225" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="95.4" y="225" width="19.4" height="7" fill="#5eead4"/><rect x="95.4" y="225" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="116.8" y="225" width="19.4" height="7" fill="#5eead4"/><rect x="116.8" y="225" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="138.2" y="225" width="19.4" height="7" fill="#5eead4"/><rect x="138.2" y="225" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="159.6" y="225" width="19.4" height="7" fill="#22263b"/><rect x="181.0" y="225" width="19.4" height="7" fill="#22263b"/><rect x="202.4" y="225" width="19.4" height="7" fill="#22263b"/><rect x="223.8" y="225" width="19.4" height="7" fill="#22263b"/><rect x="245.2" y="225" width="19.4" height="7" fill="#22263b"/><rect x="266.6" y="225" width="19.4" height="7" fill="#22263b"/>
-  <text x="302" y="233" font-family="'VT323', monospace" font-size="18" fill="#f4efe6">42/100 (37 TABS OPEN)</text>
+  <rect x="70" y="221" width="220" height="15" fill="#7e95e0"/><rect x="72" y="223" width="216" height="11" fill="#060b24"/><rect x="74.0" y="225" width="19.4" height="7" fill="#5eead4"/><rect x="74.0" y="225" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="95.4" y="225" width="19.4" height="7" fill="#5eead4"/><rect x="95.4" y="225" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="116.8" y="225" width="19.4" height="7" fill="#5eead4"/><rect x="116.8" y="225" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="138.2" y="225" width="19.4" height="7" fill="#5eead4"/><rect x="138.2" y="225" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="159.6" y="225" width="19.4" height="7" fill="#132259"/><rect x="181.0" y="225" width="19.4" height="7" fill="#132259"/><rect x="202.4" y="225" width="19.4" height="7" fill="#132259"/><rect x="223.8" y="225" width="19.4" height="7" fill="#132259"/><rect x="245.2" y="225" width="19.4" height="7" fill="#132259"/><rect x="266.6" y="225" width="19.4" height="7" fill="#132259"/>
+  <text x="302" y="233" font-family="'VT323', monospace" font-size="18" fill="#f8f4ec">42/100 (37 TABS OPEN)</text>
 
   <text x="34" y="257" font-family="'Silkscreen', monospace" font-size="11" fill="#ffd166">XP</text>
-  <rect x="70" y="245" width="220" height="15" fill="#5c668a"/><rect x="72" y="247" width="216" height="11" fill="#0e101a"/><rect x="74.0" y="249" width="19.4" height="7" fill="#ffd166"/><rect x="74.0" y="249" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="95.4" y="249" width="19.4" height="7" fill="#ffd166"/><rect x="95.4" y="249" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="116.8" y="249" width="19.4" height="7" fill="#ffd166"/><rect x="116.8" y="249" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="138.2" y="249" width="19.4" height="7" fill="#ffd166"/><rect x="138.2" y="249" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="159.6" y="249" width="19.4" height="7" fill="#ffd166"/><rect x="159.6" y="249" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="181.0" y="249" width="19.4" height="7" fill="#ffd166"/><rect x="181.0" y="249" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="202.4" y="249" width="19.4" height="7" fill="#22263b"/><rect x="223.8" y="249" width="19.4" height="7" fill="#22263b"/><rect x="245.2" y="249" width="19.4" height="7" fill="#22263b"/><rect x="266.6" y="249" width="19.4" height="7" fill="#22263b"/>
-  <text x="302" y="257" font-family="'VT323', monospace" font-size="18" fill="#f4efe6">130 XP (30/50 TO LV.3)</text>
+  <rect x="70" y="245" width="220" height="15" fill="#7e95e0"/><rect x="72" y="247" width="216" height="11" fill="#060b24"/><rect x="74.0" y="249" width="19.4" height="7" fill="#ffd166"/><rect x="74.0" y="249" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="95.4" y="249" width="19.4" height="7" fill="#ffd166"/><rect x="95.4" y="249" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="116.8" y="249" width="19.4" height="7" fill="#ffd166"/><rect x="116.8" y="249" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="138.2" y="249" width="19.4" height="7" fill="#ffd166"/><rect x="138.2" y="249" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="159.6" y="249" width="19.4" height="7" fill="#ffd166"/><rect x="159.6" y="249" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="181.0" y="249" width="19.4" height="7" fill="#ffd166"/><rect x="181.0" y="249" width="19.4" height="2" fill="#ffffff" opacity="0.3"/><rect x="202.4" y="249" width="19.4" height="7" fill="#132259"/><rect x="223.8" y="249" width="19.4" height="7" fill="#132259"/><rect x="245.2" y="249" width="19.4" height="7" fill="#132259"/><rect x="266.6" y="249" width="19.4" height="7" fill="#132259"/>
+  <text x="302" y="257" font-family="'VT323', monospace" font-size="18" fill="#f8f4ec">130 XP (30/50 TO LV.3)</text>
 </g>
 
 <!-- Meme Dialogue Box at Bottom Left -->
 <g class="r" style="animation-delay:0.45s">
-  <rect x="34" y="276" width="560" height="38" fill="#5c668a"/><rect x="36" y="278" width="556" height="34" fill="#1b1f33"/>
+  <rect x="34" y="276" width="560" height="38" fill="#7e95e0"/><rect x="36" y="278" width="556" height="34" fill="#0b1540"/>
   <rect x="48" y="288" width="2" height="2" fill="#ffd166"/><rect x="48" y="290" width="4" height="2" fill="#ffd166"/><rect x="48" y="292" width="6" height="2" fill="#ffd166"/><rect x="48" y="294" width="8" height="2" fill="#ffd166"/><rect x="48" y="296" width="6" height="2" fill="#ffd166"/><rect x="48" y="298" width="4" height="2" fill="#ffd166"/><rect x="48" y="300" width="2" height="2" fill="#ffd166"/>
-  <text x="66" y="301" font-family="'VT323', monospace" font-size="20" fill="#f4efe6">"It works on my machine." — famous last words</text>
+  <text x="66" y="301" font-family="'VT323', monospace" font-size="20" fill="#f8f4ec">"It works on my machine." — famous last words</text>
   <g class="blink"><rect x="568" y="291" width="14" height="2" fill="#ffd166"/><rect x="570" y="293" width="10" height="2" fill="#ffd166"/><rect x="572" y="295" width="6" height="2" fill="#ffd166"/><rect x="574" y="297" width="2" height="2" fill="#ffd166"/></g>
 </g>
 
 <!-- Right Column: Retro Portrait Frame with Cool Sunglasses Coffee Cat -->
 <g class="f" style="animation-delay:0.25s">
-  <rect x="626" y="68" width="212" height="206" fill="#f4efe6"/><rect x="628" y="70" width="208" height="202" fill="#1c2238"/>
-  <!-- Subtle sunset gradient stripes behind the cat for classic arcade vibe -->
-  <rect x="628" y="70" width="208" height="68" fill="#232946"/>
-  <rect x="628" y="138" width="208" height="52" fill="#2b2d42"/>
-  <rect x="628" y="190" width="208" height="82" fill="#1b1e30"/>
+  <rect x="626" y="68" width="212" height="206" fill="#f8f4ec"/><rect x="628" y="70" width="208" height="202" fill="#1a1848"/>
+  <!-- Retro twilight town sky stripes behind the cat for classic 16-bit RPG vibe -->
+  <rect x="628" y="70" width="208" height="56" fill="#2c1d6b"/>
+  <rect x="628" y="126" width="208" height="48" fill="#462b85"/>
+  <rect x="628" y="174" width="208" height="46" fill="#5e3a8c"/>
+  <rect x="628" y="220" width="208" height="52" fill="#182259"/>
   <!-- Tiny floating pixel stars in portrait background -->
   <rect x="646" y="90" width="4" height="4" fill="#ffd166" class="blink"/>
   <rect x="804" y="102" width="4" height="4" fill="#5eead4"/>
-  <rect x="792" y="84" width="3" height="3" fill="#f4efe6"/>
+  <rect x="792" y="84" width="3" height="3" fill="#f8f4ec"/>
   <rect x="658" y="130" width="3" height="3" fill="#ff6b81"/>
 
   <g class="floaty">
@@ -90,12 +91,12 @@ text{shape-rendering:crispEdges}
   </g>
 
   <!-- Animated Pixel Steam above coffee mug -->
-  <rect x="754" y="209" width="4" height="4" fill="#f4efe6" class="steam1"/>
-  <rect x="764" y="205" width="4" height="4" fill="#f4efe6" class="steam2"/>
-  <rect x="748" y="207" width="4" height="4" fill="#9aa5ce" class="steam3"/>
+  <rect x="754" y="209" width="4" height="4" fill="#f8f4ec" class="steam1"/>
+  <rect x="764" y="205" width="4" height="4" fill="#f8f4ec" class="steam2"/>
+  <rect x="748" y="207" width="4" height="4" fill="#aebcf0" class="steam3"/>
 
   <!-- Portrait Footer Badge -->
-  <rect x="626" y="282" width="212" height="28" fill="#5c668a"/><rect x="628" y="284" width="208" height="24" fill="#1b1f33"/>
+  <rect x="626" y="282" width="212" height="28" fill="#7e95e0"/><rect x="628" y="284" width="208" height="24" fill="#0b1540"/>
   <text x="732" y="300" text-anchor="middle" font-family="'Silkscreen', monospace" font-size="11" fill="#ffd166">@DESPAIR0X00</text>
 </g>
 </svg>

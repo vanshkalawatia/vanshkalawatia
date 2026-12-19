@@ -27,18 +27,21 @@ OUT = os.path.join(ROOT, "cards")
 FONTS = os.path.join(ROOT, "fonts")
 AVATAR_CLEAN = os.path.join(ROOT, "assets", "avatar_clean.png")
 
-# ---- Cozy 16-bit Retro RPG Palette --------------------------------------------
-INK = "#07080d"          # Crisp outer shadow / pixel outline
-BG = "#121420"           # Deep midnight RPG dialog window
-PANEL = "#1b1f33"        # Inset panel / box fill
-PANEL_DARK = "#0e101a"   # Darker slot / bar track
-FRAME = "#f4efe6"        # Warm cream pixel border (classic SNES/Undertale)
-FRAME_DIM = "#5c668a"    # Inner bevel border
-FRAME_SOFT = "#2f3654"   # Subtle inner grid / divider
+# ---- Classic 16-bit JRPG Royal Blue Palette (Final Fantasy / Dragon Quest) ----
+INK = "#050714"          # Crisp outer shadow / pixel outline
+BG = "#10205c"           # Fallback royal navy (gradient applied in rpg_window)
+BG_TOP = "#1f3e99"       # Classic SNES menu top blue
+BG_MID = "#112466"       # Mid royal blue
+BG_BOT = "#081136"       # Deep navy bottom
+PANEL = "#0b1540"        # Inset panel / box fill
+PANEL_DARK = "#060b24"   # Darker slot / bar track
+FRAME = "#f8f4ec"        # Crisp warm white pixel border
+FRAME_DIM = "#7e95e0"    # Ice-blue inner bevel border
+FRAME_SOFT = "#3750a3"   # Soft royal divider
 
-TEXT = "#f4efe6"         # Primary warm cream text
-MUTED = "#9aa5ce"        # Soft periwinkle label text
-DIM = "#646e91"          # Subtle secondary / completed text
+TEXT = "#f8f4ec"         # Primary warm cream text
+MUTED = "#aebcf0"        # Soft periwinkle-ice label text
+DIM = "#6d80c4"          # Subtle secondary / completed text
 
 GOLD = "#ffd166"         # XP, titles, stars, cursor
 GREEN = "#4ade80"        # HP, done, high grind
@@ -141,13 +144,27 @@ def wrap(text, max_chars):
 
 # ---- Retro Pixel Primitives ---------------------------------------------------
 def rpg_window(x, y, w, h, fill=BG, border=FRAME, bevel=FRAME_DIM, shadow=True, corner_dots=False):
-    """Draw a classic stepped-corner 16-bit RPG dialog box."""
-    parts = []
+    """Draw a classic stepped-corner 16-bit JRPG royal-blue gradient dialog box."""
+    parts = [
+        f'<defs>'
+        f'<linearGradient id="rpg_grad" x1="0" y1="0" x2="0" y2="1">'
+        f'<stop offset="0%" stop-color="{BG_TOP}"/>'
+        f'<stop offset="52%" stop-color="{BG_MID}"/>'
+        f'<stop offset="100%" stop-color="{BG_BOT}"/>'
+        f'</linearGradient>'
+        f'<pattern id="rpg_dither" width="4" height="4" patternUnits="userSpaceOnUse">'
+        f'<rect x="0" y="0" width="2" height="2" fill="#ffffff" opacity="0.035"/>'
+        f'<rect x="2" y="2" width="2" height="2" fill="#000000" opacity="0.08"/>'
+        f'</pattern>'
+        f'</defs>'
+    ]
+    win_fill = "url(#rpg_grad)" if fill == BG else fill
+
     # Offset drop shadow (pixel-stepped)
     if shadow:
         sx, sy = x + 4, y + 4
-        parts.append(f'<rect x="{sx + 4}" y="{sy}" width="{w - 8}" height="{h}" fill="{INK}" opacity="0.65"/>')
-        parts.append(f'<rect x="{sx}" y="{sy + 4}" width="{w}" height="{h - 8}" fill="{INK}" opacity="0.65"/>')
+        parts.append(f'<rect x="{sx + 4}" y="{sy}" width="{w - 8}" height="{h}" fill="{INK}" opacity="0.7"/>')
+        parts.append(f'<rect x="{sx}" y="{sy + 4}" width="{w}" height="{h - 8}" fill="{INK}" opacity="0.7"/>')
 
     # Dark outer silhouette
     parts.append(f'<rect x="{x + 4}" y="{y}" width="{w - 8}" height="{h}" fill="{INK}"/>')
@@ -161,8 +178,11 @@ def rpg_window(x, y, w, h, fill=BG, border=FRAME, bevel=FRAME_DIM, shadow=True, 
     # Bevel ring
     parts.append(f'<rect x="{x + 6}" y="{y + 6}" width="{w - 12}" height="{h - 12}" fill="{bevel}"/>')
 
-    # Inner window fill
-    parts.append(f'<rect x="{x + 9}" y="{y + 9}" width="{w - 18}" height="{h - 18}" fill="{fill}"/>')
+    # Inner window fill (classic JRPG royal blue gradient + subtle pixel dither)
+    parts.append(f'<rect x="{x + 9}" y="{y + 9}" width="{w - 18}" height="{h - 18}" fill="{win_fill}"/>')
+    parts.append(f'<rect x="{x + 9}" y="{y + 9}" width="{w - 18}" height="{h - 18}" fill="url(#rpg_dither)"/>')
+    # Subtle top inner highlight line (SNES beveled gloss)
+    parts.append(f'<rect x="{x + 9}" y="{y + 9}" width="{w - 18}" height="2" fill="#ffffff" opacity="0.14"/>')
 
     # Optional tiny corner rivets for hero/title windows
     if corner_dots:
@@ -204,7 +224,7 @@ def pixel_bar(x, y, w, h, pct, color, bg=PANEL_DARK, segments=10):
             # Top crisp shine stripe for 16-bit gloss
             parts.append(f'<rect x="{sx:.1f}" y="{inner_y}" width="{seg_w:.1f}" height="2" fill="#ffffff" opacity="0.3"/>')
         else:
-            parts.append(f'<rect x="{sx:.1f}" y="{inner_y}" width="{seg_w:.1f}" height="{inner_h}" fill="#22263b"/>')
+            parts.append(f'<rect x="{sx:.1f}" y="{inner_y}" width="{seg_w:.1f}" height="{inner_h}" fill="#132259"/>')
     return "".join(parts)
 
 
@@ -450,11 +470,12 @@ def hero(contrib_data):
 
 <!-- Right Column: Retro Portrait Frame with Cool Sunglasses Coffee Cat -->
 <g class="f" {d(0.25)}>
-  {pixel_box(port_x, port_y, port_w, port_h, fill="#1c2238", border=FRAME)}
-  <!-- Subtle sunset gradient stripes behind the cat for classic arcade vibe -->
-  <rect x="{port_x + 2}" y="{port_y + 2}" width="{port_w - 4}" height="68" fill="#232946"/>
-  <rect x="{port_x + 2}" y="{port_y + 70}" width="{port_w - 4}" height="52" fill="#2b2d42"/>
-  <rect x="{port_x + 2}" y="{port_y + 122}" width="{port_w - 4}" height="82" fill="#1b1e30"/>
+  {pixel_box(port_x, port_y, port_w, port_h, fill="#1a1848", border=FRAME)}
+  <!-- Retro twilight town sky stripes behind the cat for classic 16-bit RPG vibe -->
+  <rect x="{port_x + 2}" y="{port_y + 2}" width="{port_w - 4}" height="56" fill="#2c1d6b"/>
+  <rect x="{port_x + 2}" y="{port_y + 58}" width="{port_w - 4}" height="48" fill="#462b85"/>
+  <rect x="{port_x + 2}" y="{port_y + 106}" width="{port_w - 4}" height="46" fill="#5e3a8c"/>
+  <rect x="{port_x + 2}" y="{port_y + 152}" width="{port_w - 4}" height="52" fill="#182259"/>
   <!-- Tiny floating pixel stars in portrait background -->
   <rect x="{port_x + 20}" y="{port_y + 22}" width="4" height="4" fill="{GOLD}" class="blink"/>
   <rect x="{port_x + 178}" y="{port_y + 34}" width="4" height="4" fill="{CYAN}"/>
@@ -555,7 +576,7 @@ def about_me():
 
 # ---- 3 · GRIND LOG / CONTRIBUTION HEATMAP (heatmap.svg) -----------------------
 # Nostalgic RPG Emerald + rare Gold crit day!
-RPG_LEVELS = ["#1c2033", "#1b4332", "#2d6a4f", "#40916c", "#4ade80", "#ffd166"]
+RPG_LEVELS = ["#122159", "#1b5e43", "#2b8a5b", "#38b371", "#4ade80", "#ffd166"]
 
 
 def level_for(c):
