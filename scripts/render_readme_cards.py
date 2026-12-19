@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
 """
-Render Vansh Kalawatia's profile README cards as animated SVGs into cards/.
-Theme: Monochrome Manga Noir with Multi-Color Chromatic ASCII Avatar.
-Cards:
-- hero.svg (Clean, bold, multi-color defined ASCII avatar: pink ear, blue scarf, white fur, dark sunglasses)
-- about.svg (Spacious bullet-point developer card: easy to scan, generous line spacing)
-- heatmap.svg (Contribution graph in monochrome ink)
-- title-coding-dark.svg / title-coding-light.svg (Featured Repositories title)
-- repo-Phase-1-First-Real-Tools.svg
-- repo-Back-end-Roadmap.svg
-- repo-DSA-Leetcode-Python.svg
+Render Vansh Kalawatia's profile README cards as animated Retro RPG SVGs into cards/.
+Style: Cozy 16-bit SNES / GBA Retro RPG — simple, crisp, spacious, with dev memes.
+
+Cards generated:
+- hero.svg                          (Character Title Card + pixel-art cat portrait + HP/MP/XP)
+- about.svg                         (Character Sheet + Active Buffs & Debuffs memes)
+- roadmap.svg                       (Quest Log — live-driven from data/roadmap.json)
+- heatmap.svg                       (Grind Log — live GitHub contributions from data/contributions.json)
+- title-coding-dark.svg / light.svg (Equipped Items section header)
+- repo-Phase-1-First-Real-Tools.svg (Inventory Slot 01)
+- repo-Back-end-Roadmap.svg         (Inventory Slot 02)
+- repo-DSA-Leetcode-Python.svg      (Inventory Slot 03)
 """
 
 import base64
 import datetime
 import json
 import os
-import re
 from html import escape
 from PIL import Image, ImageEnhance
 
@@ -28,69 +29,92 @@ OUT = os.path.join(ROOT, "cards")
 FONTS = os.path.join(ROOT, "fonts")
 AVATAR_CLEAN = os.path.join(ROOT, "assets", "avatar_clean.png")
 
-# Monochrome Manga Noir Palette
-BG_MAIN = "#0d1117"        # Obsidian Dark
-SURFACE = "#161b22"        # Panel Dark
-SURFACE_LGT = "#21262d"    # Raised surface
-BORDER = "#30363d"         # Steel border
-TEXT_MAIN = "#f0f6fc"      # Pure white
-TEXT_MUTED = "#8b949e"     # Fog grey
-TEXT_SILVER = "#c9d1d9"    # Chrome silver
-ACCENT = "#ffffff"         # Crisp highlight
-W = 880                    # Full width
+# ---- Cozy 16-bit Retro RPG Palette --------------------------------------------
+INK = "#07080d"          # Crisp outer shadow / pixel outline
+BG = "#121420"           # Deep midnight RPG dialog window
+PANEL = "#1b1f33"        # Inset panel / box fill
+PANEL_DARK = "#0e101a"   # Darker slot / bar track
+FRAME = "#f4efe6"        # Warm cream pixel border (classic SNES/Undertale)
+FRAME_DIM = "#5c668a"    # Inner bevel border
+FRAME_SOFT = "#2f3654"   # Subtle inner grid / divider
 
-SERIF = "'Instrument Serif', Georgia, serif"
-SANS = "Geist, system-ui, -apple-system, sans-serif"
-MONO = "'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
+TEXT = "#f4efe6"         # Primary warm cream text
+MUTED = "#9aa5ce"        # Soft periwinkle label text
+DIM = "#646e91"          # Subtle secondary / completed text
+
+GOLD = "#ffd166"         # XP, titles, stars, cursor
+GREEN = "#4ade80"        # HP, done, high grind
+GREEN_DARK = "#1f6f43"   # Checked box fill
+CYAN = "#5eead4"         # MP, stack, info
+PINK = "#ff6b81"         # Hearts, debuffs, crit alerts
+ORANGE = "#ff9f43"       # Coffee, unlocks, tips
+BLUE = "#7aa2f7"         # Quest accents
+
+W = 880
+BOTTOM = 14
+
+FONT_TITLE = "'Press Start 2P', monospace"
+FONT_UI = "'Silkscreen', monospace"
+FONT_BODY = "'VT323', monospace"
 
 FONT_FILES = {
-    "serif": ("Instrument Serif", "normal", 400, "serif-400.woff"),
-    "serif-i": ("Instrument Serif", "italic", 400, "serif-italic.woff"),
-    "sans": ("Geist", "normal", 400, "geist-400.woff"),
-    "sans-b": ("Geist", "normal", 600, "geist-600.woff"),
-    "mono": ("Geist Mono", "normal", 400, "geistmono-400.woff"),
+    "title": ("Press Start 2P", "normal", 400, "press-start-2p.woff"),
+    "ui": ("Silkscreen", "normal", 400, "silkscreen-400.woff"),
+    "ui-b": ("Silkscreen", "normal", 700, "silkscreen-700.woff"),
+    "body": ("VT323", "normal", 400, "vt323-400.woff"),
 }
 
 BASE_CSS = """
-@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-@keyframes pop{0%{opacity:0;transform:scale(.3)}70%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:none}}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
-@keyframes nudgeup{0%,100%{transform:none}50%{transform:translate(3px,-3px)}}
-.r{opacity:0;animation:rise .8s cubic-bezier(.2,.7,.2,1) both;transform-box:fill-box}
-.f{opacity:0;animation:fade .9s ease-out both}
-.p{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .4s ease-out both}
-.live{animation:pulse 1.6s ease-in-out infinite}
-.nu{transform-box:fill-box;animation:nudgeup 1.8s ease-in-out infinite}
-@media (prefers-reduced-motion: reduce){.r,.f,.p,.live,.nu{animation:none!important;opacity:1!important;transform:none!important}}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}75%{opacity:1;transform:scale(1.1)}100%{opacity:1;transform:none}}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:.15}}
+@keyframes steam{0%{opacity:0;transform:translateY(0)}25%{opacity:.85}80%{opacity:.4}100%{opacity:0;transform:translateY(-14px)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+.r{opacity:0;animation:rise .55s steps(6,end) both;transform-box:fill-box}
+.f{opacity:0;animation:fade .6s steps(4,end) both}
+.p{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .32s steps(4,end) both}
+.blink{animation:blink 1.2s steps(1,end) infinite}
+.steam1{animation:steam 2.4s steps(6,end) infinite}
+.steam2{animation:steam 2.4s steps(6,end) .8s infinite}
+.steam3{animation:steam 2.4s steps(6,end) 1.6s infinite}
+.floaty{animation:floaty 2.8s steps(2,end) infinite}
+.nudge{animation:nudge 1.2s steps(2,end) infinite}
+text{shape-rendering:crispEdges}
+@media (prefers-reduced-motion: reduce){
+  .r,.f,.p,.blink,.steam1,.steam2,.steam3,.floaty,.nudge{animation:none!important;opacity:1!important;transform:none!important}
+}
 """
+
 
 def font_face(keys):
     out = []
     for k in keys:
-        if k in FONT_FILES:
-            fam, style, weight, fn = FONT_FILES[k]
-            fpath = os.path.join(FONTS, fn)
-            if os.path.exists(fpath):
-                b64 = base64.b64encode(open(fpath, "rb").read()).decode()
-                out.append(
-                    f"@font-face{{font-family:'{fam}';font-style:{style};font-weight:{weight};"
-                    f"src:url(data:font/woff;base64,{b64}) format('woff');font-display:swap;}}"
-                )
+        fam, style, weight, fn = FONT_FILES[k]
+        fpath = os.path.join(FONTS, fn)
+        if os.path.exists(fpath):
+            b64 = base64.b64encode(open(fpath, "rb").read()).decode("ascii")
+            out.append(
+                f"@font-face{{font-family:'{fam}';font-style:{style};font-weight:{weight};"
+                f"src:url(data:font/woff;base64,{b64}) format('woff');font-display:swap;}}"
+            )
     return "".join(out)
 
-BOTTOM = 12
 
-def svg(w, h, body, fonts, label, extra_css="", left=0, right=0, bottom=BOTTOM):
+def svg(w, h, body, fonts, label, left=0, right=0, bottom=BOTTOM):
     if left:
         body = f'<g transform="translate({left:.3f} 0)">{body}</g>'
-    w_out, h_out = w + left + right, h + bottom
-    css = font_face(fonts) + BASE_CSS + extra_css
+    w_out = w + left + right
+    h_out = h + bottom
+    css = font_face(fonts) + BASE_CSS
     return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w_out:.3f}" height="{h_out}" viewBox="0 0 {w_out:.3f} {h_out}" '
-        f'role="img" aria-label="{escape(label)}"><title>{escape(label)}</title>'
-        f"<style>{css}</style>{body}</svg>"
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w_out:.3f}" height="{h_out}" '
+        f'viewBox="0 0 {w_out:.3f} {h_out}" role="img" aria-label="{escape(label)}">'
+        f'<title>{escape(label)}</title>'
+        f'<style>{css}</style>{body}</svg>'
     )
+
 
 def write(name, content):
     os.makedirs(OUT, exist_ok=True)
@@ -99,303 +123,533 @@ def write(name, content):
         f.write(content)
     print(f"wrote cards/{name} ({len(content) // 1024} KB)")
 
+
 def d(s):
     return f'style="animation-delay:{s:.2f}s"'
 
-def wrap(text, n):
-    lines, line = [], ""
-    for word in text.split():
-        if line and len(line) + 1 + len(word) > n:
-            lines.append(line)
-            line = word
-        else:
-            line = f"{line} {word}".strip()
-    return lines + [line] if line else lines
 
-def text_lines(x, y, lines, lh, attrs):
-    return "".join(
-        f'<text x="{x}" y="{y + i * lh}" {attrs}>{escape(l)}</text>' for i, l in enumerate(lines)
+def wrap(text, max_chars):
+    lines, cur = [], ""
+    for word in text.split():
+        if cur and len(cur) + 1 + len(word) > max_chars:
+            lines.append(cur)
+            cur = word
+        else:
+            cur = f"{cur} {word}".strip()
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+# ---- Retro Pixel Primitives ---------------------------------------------------
+def rpg_window(x, y, w, h, fill=BG, border=FRAME, bevel=FRAME_DIM, shadow=True, corner_dots=False):
+    """Draw a classic stepped-corner 16-bit RPG dialog box."""
+    parts = []
+    # Offset drop shadow (pixel-stepped)
+    if shadow:
+        sx, sy = x + 4, y + 4
+        parts.append(f'<rect x="{sx + 4}" y="{sy}" width="{w - 8}" height="{h}" fill="{INK}" opacity="0.65"/>')
+        parts.append(f'<rect x="{sx}" y="{sy + 4}" width="{w}" height="{h - 8}" fill="{INK}" opacity="0.65"/>')
+
+    # Dark outer silhouette
+    parts.append(f'<rect x="{x + 4}" y="{y}" width="{w - 8}" height="{h}" fill="{INK}"/>')
+    parts.append(f'<rect x="{x}" y="{y + 4}" width="{w}" height="{h - 8}" fill="{INK}"/>')
+
+    # Main bright pixel border (stepped corners)
+    parts.append(f'<rect x="{x + 6}" y="{y + 2}" width="{w - 12}" height="{h - 4}" fill="{border}"/>')
+    parts.append(f'<rect x="{x + 2}" y="{y + 6}" width="{w - 4}" height="{h - 12}" fill="{border}"/>')
+    parts.append(f'<rect x="{x + 4}" y="{y + 4}" width="{w - 8}" height="{h - 8}" fill="{border}"/>')
+
+    # Bevel ring
+    parts.append(f'<rect x="{x + 6}" y="{y + 6}" width="{w - 12}" height="{h - 12}" fill="{bevel}"/>')
+
+    # Inner window fill
+    parts.append(f'<rect x="{x + 9}" y="{y + 9}" width="{w - 18}" height="{h - 18}" fill="{fill}"/>')
+
+    # Optional tiny corner rivets for hero/title windows
+    if corner_dots:
+        for cx, cy in [
+            (x + 13, y + 13),
+            (x + w - 16, y + 13),
+            (x + 13, y + h - 16),
+            (x + w - 16, y + h - 16),
+        ]:
+            parts.append(f'<rect x="{cx}" y="{cy}" width="3" height="3" fill="{bevel}"/>')
+    return "".join(parts)
+
+
+def pixel_box(x, y, w, h, fill=PANEL, border=FRAME_DIM):
+    """Draw a crisp inset pixel container (no stepped corners, clean UI box)."""
+    return (
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{border}"/>'
+        f'<rect x="{x + 2}" y="{y + 2}" width="{w - 4}" height="{h - 4}" fill="{fill}"/>'
     )
 
-# ---- 1 · GENERATE TRUE-COLOR PHOTO-REALISTIC ASCII AVATAR ----
-def get_truecolor_cat_ascii_lines(base_x=562, base_y=42, line_h=13.5, target_w=38, target_h=24):
-    if not os.path.exists(AVATAR_CLEAN):
-        return []
-    im = Image.open(AVATAR_CLEAN)
-    
-    # Enrich color saturation & subtle contrast so the ASCII characters glow on dark card
-    converter = ImageEnhance.Color(im)
-    im_vibrant = converter.enhance(1.22)
-    contrast_enhancer = ImageEnhance.Contrast(im_vibrant)
-    im_vibrant = contrast_enhancer.enhance(1.08)
-    
-    resized = im_vibrant.resize((target_w, target_h), Image.Resampling.LANCZOS)
-    px = resized.load()
-    
-    chars = " .:coCO8@"
-    
-    svg_lines = []
-    for y in range(target_h):
-        delay = 0.22 + y * 0.02
-        runs = []
-        cur_color = None
-        cur_text = ""
-        for x in range(target_w):
-            r, g, b, a = px[x, y]
-            if a < 45:
-                color = None
-                ch = " "
-            else:
-                gray = int(0.299 * r + 0.587 * g + 0.114 * b)
-                if gray < 35:
-                    ch = "#"
-                    cr, cg, cb = 48, 54, 66  # Defined dark slate for glasses lenses & ink
-                else:
-                    idx = int((gray / 255.0) * (len(chars) - 1))
-                    ch = chars[idx]
-                    cr, cg, cb = r, g, b
-                # Lossless color grouping: round to 4 for seamless gradients + compact SVG
-                cr = min(255, (cr // 4) * 4)
-                cg = min(255, (cg // 4) * 4)
-                cb = min(255, (cb // 4) * 4)
-                color = f"#{cr:02x}{cg:02x}{cb:02x}"
-                
-            if color != cur_color:
-                if cur_text:
-                    runs.append((cur_color, cur_text))
-                cur_color = color
-                cur_text = ch
-            else:
-                cur_text += ch
-        if cur_text:
-            runs.append((cur_color, cur_text))
-            
-        tspans = []
-        for color, text in runs:
-            escaped = escape(text)
-            if color is None or text.strip() == "":
-                tspans.append(escaped)
-            else:
-                tspans.append(f'<tspan fill="{color}">{escaped}</tspan>')
-                
-        svg_lines.append(
-            f'<text class="f" style="animation-delay:{delay:.2f}s" xml:space="preserve" '
-            f'x="{base_x}" y="{base_y + y * line_h}" font-family="{MONO}" '
-            f'font-size="11" letter-spacing="1.2">{"".join(tspans)}</text>'
-        )
-    return svg_lines
 
-# ---- 2 · HERO CARD (True-Color Photo-Realistic ASCII Avatar) -------------------
-def hero():
-    h = 380
-    ascii_svg_lines = get_truecolor_cat_ascii_lines(base_x=562, base_y=42, line_h=13.5, target_w=38, target_h=24)
+def pixel_bar(x, y, w, h, pct, color, bg=PANEL_DARK, segments=10):
+    """Draw a chunky segmented retro RPG stat bar."""
+    pct = max(0, min(100, pct))
+    parts = [pixel_box(x, y, w, h, fill=bg, border=FRAME_DIM)]
+    inner_x = x + 4
+    inner_y = y + 4
+    inner_w = w - 8
+    inner_h = h - 8
+    gap = 2
+    seg_w = (inner_w - gap * (segments - 1)) / segments
+    filled = round((pct / 100.0) * segments)
+    if pct > 0 and filled == 0:
+        filled = 1
+    for i in range(segments):
+        sx = inner_x + i * (seg_w + gap)
+        if i < filled:
+            parts.append(f'<rect x="{sx:.1f}" y="{inner_y}" width="{seg_w:.1f}" height="{inner_h}" fill="{color}"/>')
+            # Top crisp shine stripe for 16-bit gloss
+            parts.append(f'<rect x="{sx:.1f}" y="{inner_y}" width="{seg_w:.1f}" height="2" fill="#ffffff" opacity="0.3"/>')
+        else:
+            parts.append(f'<rect x="{sx:.1f}" y="{inner_y}" width="{seg_w:.1f}" height="{inner_h}" fill="#22263b"/>')
+    return "".join(parts)
+
+
+def draw_sprite(grid, palette, x, y, px=3, cls=""):
+    """Render a pixel-art bitmap defined by ASCII grid + color dict."""
+    rects = []
+    for r, row in enumerate(grid):
+        c = 0
+        while c < len(row):
+            ch = row[c]
+            if ch in palette:
+                end = c + 1
+                while end < len(row) and row[end] == ch:
+                    end += 1
+                rects.append(
+                    f'<rect x="{x + c * px}" y="{y + r * px}" '
+                    f'width="{(end - c) * px}" height="{px}" fill="{palette[ch]}"/>'
+                )
+                c = end
+            else:
+                c += 1
+    if cls:
+        return f'<g class="{cls}">{"".join(rects)}</g>'
+    return "".join(rects)
+
+
+# Tiny handcrafted 16-bit pixel icons
+ICON_HEART = [
+    ".RR.RR.",
+    "RRRRRRR",
+    "RWRRRRR",
+    ".RRRRR.",
+    "..RRR..",
+    "...R...",
+]
+ICON_STAR = [
+    "...G...",
+    "..GGG..",
+    "GGGGGGG",
+    ".GGWGG.",
+    ".GG.GG.",
+    "G.....G",
+]
+ICON_CURSOR = [
+    "G...",
+    "GG..",
+    "GGG.",
+    "GGGG",
+    "GGG.",
+    "GG..",
+    "G...",
+]
+ICON_DOWN = [
+    "GGGGGGG",
+    ".GGGGG.",
+    "..GGG..",
+    "...G...",
+]
+ICON_CHECK = [
+    "......W",
+    ".....WW",
+    "W...WW.",
+    "WW.WW..",
+    ".WWW...",
+    "..W....",
+]
+ICON_COFFEE = [
+    ".S...S.",
+    "..S.S..",
+    "BBBBBB.",
+    "BWWWWBB",
+    "BCCCCBB",
+    "BWWWWB.",
+    ".BBBB..",
+]
+ICON_WRENCH = [
+    "...CC.CC",
+    "..CCCCCC",
+    "...CCCC.",
+    "..CC.CC.",
+    ".CC.....",
+    "CC......",
+    "C.......",
+]
+ICON_SCROLL = [
+    ".YYYYYY.",
+    "YWWWWWWY",
+    "YWWGGWWY",
+    "YWWWWWWY",
+    "YWWCCWWY",
+    "YWWWWWWY",
+    ".YYYYYY.",
+]
+ICON_SWORD = [
+    "......WW",
+    ".....WCW",
+    "....WCW.",
+    ".G.WCW..",
+    "..GGG...",
+    ".GG.G...",
+    "G.......",
+]
+ICON_SKULL_NOTE = [
+    "..YYY..",
+    ".YKKKY.",
+    ".YKKKY.",
+    "..YYY..",
+    "...K...",
+    "..YYY..",
+]
+
+
+# ---- Pixel-Art Cat Portrait from assets/avatar_clean.png ----------------------
+def cat_pixel_sprite(base_x, base_y, target_w=38, target_h=34, px=5):
+    """Convert Vansh's cool sunglasses-coffee cat into a crisp merged-run pixel-art sprite."""
+    if not os.path.exists(AVATAR_CLEAN):
+        return ""
+    im = Image.open(AVATAR_CLEAN).convert("RGBA")
+    im = ImageEnhance.Color(im).enhance(1.18)
+    im = ImageEnhance.Contrast(im).enhance(1.12)
+    # Use NEAREST/BOX-like crisp sampling after mild LANCZOS shrink
+    small = im.resize((target_w, target_h), Image.Resampling.LANCZOS)
+
+    # Quantize slightly to keep authentic pixel-art palette and tiny SVG size
+    def quant(v, step=16):
+        return min(255, round(v / step) * step)
+
+    rects = []
+    p = small.load()
+    for y in range(target_h):
+        x = 0
+        while x < target_w:
+            r, g, b, a = p[x, y]
+            if a < 90:
+                x += 1
+                continue
+            # Snap very dark pixels to crisp RPG ink
+            if r < 45 and g < 45 and b < 45:
+                col = "#090a10"
+            elif r > 230 and g > 230 and b > 230:
+                col = "#f4efe6"  # Warm cream fur matches RPG border!
+            else:
+                col = f"#{quant(r):02x}{quant(g):02x}{quant(b):02x}"
+
+            # Merge horizontal run of same color
+            end = x + 1
+            while end < target_w:
+                r2, g2, b2, a2 = p[end, y]
+                if a2 < 90:
+                    break
+                if r2 < 45 and g2 < 45 and b2 < 45:
+                    col2 = "#090a10"
+                elif r2 > 230 and g2 > 230 and b2 > 230:
+                    col2 = "#f4efe6"
+                else:
+                    col2 = f"#{quant(r2):02x}{quant(g2):02x}{quant(b2):02x}"
+                if col2 != col:
+                    break
+                end += 1
+            rects.append(
+                f'<rect x="{base_x + x * px}" y="{base_y + y * px}" '
+                f'width="{(end - x) * px}" height="{px}" fill="{col}"/>'
+            )
+            x = end
+    return "".join(rects)
+
+
+# ---- 1 · HERO CARD (hero.svg) -------------------------------------------------
+def hero(contrib_data, roadmap_data):
+    h = 334
+    total_commits = contrib_data.get("total_contributions", 0)
+    rm_items = roadmap_data.get("items", [])
+    rm_done = sum(1 for it in rm_items if it.get("done", False))
+    rm_total = len(rm_items) or 1
+    rm_pct = int((rm_done / rm_total) * 100)
+    lvl = roadmap_data.get("level", 0)
+
+    # Portrait box on right side (flush bottom framing so cat peeks out like an SNES portrait)
+    px_size = 5
+    sw, sh = 38, 34
+    sprite_w, sprite_h = sw * px_size, sh * px_size  # 190 x 170
+    port_x, port_y, port_w, port_h = 626, 68, 212, 206
+    sprite_x = port_x + (port_w - sprite_w) // 2
+    sprite_y = port_y + port_h - sprite_h - 2  # sits flush on bottom inner border
+
+    cat_svg = cat_pixel_sprite(sprite_x, sprite_y, sw, sh, px=px_size)
+
+    # Animated coffee steam above the mug rim (~x: 0.56-0.70 of sprite, y: ~0.64)
+    steam_x = sprite_x + int(sprite_w * 0.62)
+    steam_y = sprite_y + int(sprite_h * 0.63)
 
     body = f"""
 <defs>
-  <pattern id="manga_dots" x="0" y="0" width="16" height="16" patternUnits="userSpaceOnUse">
-    <circle cx="2" cy="2" r="1" fill="#21262d" opacity="0.6"/>
+  <pattern id="scanlines" width="4" height="4" patternUnits="userSpaceOnUse">
+    <rect width="4" height="1" fill="#ffffff" opacity="0.025"/>
   </pattern>
-  <linearGradient id="shine" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="480" y2="0">
-    <stop offset="0" stop-color="{TEXT_MAIN}"/>
-    <stop offset=".42" stop-color="{TEXT_MAIN}"/>
-    <stop offset=".5" stop-color="#ffffff"/>
-    <stop offset=".58" stop-color="{TEXT_SILVER}"/>
-    <stop offset="1" stop-color="{TEXT_MAIN}"/>
-    <animateTransform attributeName="gradientTransform" type="translate" values="-480 0;480 0;480 0"
-      keyTimes="0;.45;1" dur="7s" begin="1.6s" repeatCount="indefinite"/>
-  </linearGradient>
 </defs>
-<rect width="{W}" height="{h}" rx="14" fill="{BG_MAIN}"/>
-<rect width="{W}" height="{h}" rx="14" fill="url(#manga_dots)"/>
-<rect x="0.75" y="0.75" width="{W - 1.5}" height="{h - 1.5}" rx="13.25" fill="none" stroke="{BORDER}" stroke-width="1.5"/>
 
-<!-- Left Column: Identity -->
-<g class="f" {d(0)}>
-  <rect class="live" x="48" y="46" width="8" height="8" rx="2" fill="{ACCENT}"/>
-  <text x="66" y="54" font-family="{MONO}" font-size="11.5" letter-spacing="1.2" fill="{TEXT_MUTED}">BACKEND DEVELOPER · 3RD YEAR CSE · @despair0x00</text>
+{rpg_window(0, 0, W - 4, h, fill=BG, border=FRAME, bevel=FRAME_DIM, shadow=True, corner_dots=True)}
+<rect x="9" y="9" width="{W - 22}" height="{h - 18}" fill="url(#scanlines)"/>
+
+<!-- Top HUD Strip -->
+<g class="f" {d(0.05)}>
+  {draw_sprite(ICON_HEART, {"R": PINK, "W": "#ffffff"}, 34, 29, px=2)}
+  <text x="54" y="40" font-family="{FONT_UI}" font-size="11" fill="{MUTED}">PLAYER 1  //  SAVE SLOT #01</text>
+  <text x="838" y="40" text-anchor="end" font-family="{FONT_UI}" font-size="11" fill="{GOLD}" class="blink">PRESS START &#9660;</text>
+  <line x1="32" y1="52" x2="842" y2="52" stroke="{FRAME_SOFT}" stroke-width="2" stroke-dasharray="6 4"/>
 </g>
 
-<!-- Big Bold Serif Name (Iconic & spacious) -->
-<text class="r" {d(0.15)} x="46" y="174" font-family="{SERIF}" font-size="96" letter-spacing="-2" fill="{TEXT_MAIN}">Vansh</text>
-<text class="r" {d(0.3)} x="46" y="264" font-family="{SERIF}" font-style="italic" font-size="96" letter-spacing="-2" fill="url(#shine)">Kalawatia</text>
+<!-- Left Column: Name + Class + Compact RPG Bars -->
+<g class="r" {d(0.15)}>
+  <!-- Pixel shadow title -->
+  <text x="38" y="109" font-family="{FONT_TITLE}" font-size="36" fill="{INK}">VANSH</text>
+  <text x="34" y="105" font-family="{FONT_TITLE}" font-size="36" fill="{TEXT}">VANSH</text>
 
-<!-- Clean Footer Link -->
-<g class="f" {d(0.55)}>
-  <text x="48" y="336" font-family="{MONO}" font-size="13" fill="{TEXT_MAIN}">linkedin.com/in/vanshkalawatia</text>
-  <text class="nu" x="290" y="336" font-family="{MONO}" font-size="13" fill="{ACCENT}">&#8599;</text>
+  <text x="38" y="152" font-family="{FONT_TITLE}" font-size="32" fill="{INK}">KALAWATIA</text>
+  <text x="34" y="148" font-family="{FONT_TITLE}" font-size="32" fill="{GOLD}">KALAWATIA</text>
+
+  <text x="34" y="177" font-family="{FONT_UI}" font-size="12" fill="{CYAN}">&gt; CLASS: PYTHON BACKEND MAGE  [LV.{lvl}]</text>
 </g>
 
-<!-- Right Column: Chromatic Multi-Color ASCII Portrait -->
-<g class="f" {d(0.2)}>
-{''.join(ascii_svg_lines)}
+<!-- RPG Stat Bars (Clean & Funny) -->
+<g class="r" {d(0.30)}>
+  <text x="34" y="209" font-family="{FONT_UI}" font-size="11" fill="{GREEN}">HP</text>
+  {pixel_bar(70, 197, 220, 15, 99, GREEN, segments=10)}
+  <text x="302" y="209" font-family="{FONT_BODY}" font-size="18" fill="{TEXT}">99/100 (CAFFEINATED)</text>
+
+  <text x="34" y="233" font-family="{FONT_UI}" font-size="11" fill="{CYAN}">MP</text>
+  {pixel_bar(70, 221, 220, 15, 42, CYAN, segments=10)}
+  <text x="302" y="233" font-family="{FONT_BODY}" font-size="18" fill="{TEXT}">42/100 (37 TABS OPEN)</text>
+
+  <text x="34" y="257" font-family="{FONT_UI}" font-size="11" fill="{GOLD}">XP</text>
+  {pixel_bar(70, 245, 220, 15, max(rm_pct, 12 if total_commits > 0 else 0), GOLD, segments=10)}
+  <text x="302" y="257" font-family="{FONT_BODY}" font-size="18" fill="{TEXT}">{total_commits} COMMITS · QST {rm_done}/{rm_total}</text>
+</g>
+
+<!-- Meme Dialogue Box at Bottom Left -->
+<g class="r" {d(0.45)}>
+  {pixel_box(34, 276, 560, 38, fill=PANEL, border=FRAME_DIM)}
+  {draw_sprite(ICON_CURSOR, {"G": GOLD}, 48, 288, px=2)}
+  <text x="66" y="301" font-family="{FONT_BODY}" font-size="20" fill="{TEXT}">"It works on my machine." — famous last words</text>
+  {draw_sprite(ICON_DOWN, {"G": GOLD}, 568, 291, px=2, cls="blink")}
+</g>
+
+<!-- Right Column: Retro Portrait Frame with Cool Sunglasses Coffee Cat -->
+<g class="f" {d(0.25)}>
+  {pixel_box(port_x, port_y, port_w, port_h, fill="#1c2238", border=FRAME)}
+  <!-- Subtle sunset gradient stripes behind the cat for classic arcade vibe -->
+  <rect x="{port_x + 2}" y="{port_y + 2}" width="{port_w - 4}" height="68" fill="#232946"/>
+  <rect x="{port_x + 2}" y="{port_y + 70}" width="{port_w - 4}" height="52" fill="#2b2d42"/>
+  <rect x="{port_x + 2}" y="{port_y + 122}" width="{port_w - 4}" height="82" fill="#1b1e30"/>
+  <!-- Tiny floating pixel stars in portrait background -->
+  <rect x="{port_x + 20}" y="{port_y + 22}" width="4" height="4" fill="{GOLD}" class="blink"/>
+  <rect x="{port_x + 178}" y="{port_y + 34}" width="4" height="4" fill="{CYAN}"/>
+  <rect x="{port_x + 166}" y="{port_y + 16}" width="3" height="3" fill="{TEXT}"/>
+  <rect x="{port_x + 32}" y="{port_y + 62}" width="3" height="3" fill="{PINK}"/>
+
+  <g class="floaty">
+    {cat_svg}
+  </g>
+
+  <!-- Animated Pixel Steam above coffee mug -->
+  <rect x="{steam_x}" y="{steam_y}" width="4" height="4" fill="{TEXT}" class="steam1"/>
+  <rect x="{steam_x + 10}" y="{steam_y - 4}" width="4" height="4" fill="{TEXT}" class="steam2"/>
+  <rect x="{steam_x - 6}" y="{steam_y - 2}" width="4" height="4" fill="{MUTED}" class="steam3"/>
+
+  <!-- Portrait Footer Badge -->
+  {pixel_box(port_x, port_y + port_h + 8, port_w, 28, fill=PANEL, border=FRAME_DIM)}
+  <text x="{port_x + port_w // 2}" y="{port_y + port_h + 26}" text-anchor="middle" font-family="{FONT_UI}" font-size="11" fill="{GOLD}">@DESPAIR0X00</text>
 </g>
 """
-    write("hero.svg", svg(W, h, body, ["serif", "serif-i", "sans", "mono"],
-                          "Vansh Kalawatia · despair0x00. Backend Developer · 3rd Year CSE."))
+    write("hero.svg", svg(W, h, body, ["title", "ui", "body"],
+                          "Vansh Kalawatia - Retro RPG Profile. Python Backend Mage."))
 
-# ---- 3 · SPACIOUS BULLET-POINT "ABOUT ME" CARD (about.svg) --------------------
+
+# ---- 2 · CHARACTER SHEET + MEME BUFFS (about.svg) -----------------------------
 def about_me():
-    h = 320
-    points = [
-        ("0.30", 146, "Background", "3rd-year B.Tech CSE student (India) · Targeting Summer 2027 Backend Internship"),
-        ("0.40", 182, "Engineering", "Building scalable REST APIs, async worker pipelines & CLI tools in Python & FastAPI"),
-        ("0.50", 218, "Tech Stack", "Python 3.12 · FastAPI · PostgreSQL · Redis · Docker · Linux · Git"),
-        ("0.60", 254, "Algorithms", "Daily problem solving with Data Structures & Algorithms on LeetCode (Python)"),
-        ("0.70", 290, "Handles", "GitHub: @vanshkalawatia · Secondary alias: @despair0x00"),
+    h = 286
+    stats = [
+        ("0.20", 122, "GUILD", "3rd-Year B.Tech CSE (India)"),
+        ("0.28", 154, "QUEST", "Summer 2027 Backend Internship"),
+        ("0.36", 186, "SPECS", "Python · FastAPI · Postgres · Redis"),
+        ("0.44", 218, "GEAR ", "Docker · Linux · Git · LeetCode"),
     ]
-    
-    point_svgs = []
-    for delay, y, label, desc in points:
-        point_svgs.append(
+    stat_rows = []
+    for delay, y, label, val in stats:
+        stat_rows.append(
             f'<g class="r" {d(float(delay))}>'
-            f'<text x="48" y="{y}" font-family="{MONO}" font-size="13" fill="#58a6ff">&#9657;</text>'
-            f'<text x="68" y="{y}" font-family="{MONO}" font-size="12" letter-spacing="1" fill="{TEXT_MUTED}">{escape(label.upper())}</text>'
-            f'<text x="180" y="{y}" font-family="{MONO}" font-size="12" fill="{BORDER}">:</text>'
-            f'<text x="198" y="{y}" font-family="{SANS}" font-size="14.5" fill="{TEXT_MAIN}">{escape(desc)}</text>'
+            f'{draw_sprite(ICON_CURSOR, {"G": GOLD}, 36, y - 13, px=2)}'
+            f'<text x="52" y="{y}" font-family="{FONT_UI}" font-size="11.5" fill="{GOLD}">{escape(label)}</text>'
+            f'<text x="122" y="{y}" font-family="{FONT_BODY}" font-size="21" fill="{TEXT}">{escape(val)}</text>'
+            f'</g>'
+        )
+
+    buffs = [
+        ("0.28", 122, "+", GREEN, "Coffee", "+20 Focus, -5 Sleep"),
+        ("0.36", 154, "+", CYAN, "Works 1st try", "Suspicious (panic)"),
+        ("0.44", 186, "-", PINK, "\"5-min fix\"", "+3 hrs vanished"),
+        ("0.52", 218, "-", ORANGE, "Friday deploy", "HP -99% instant"),
+    ]
+    buff_rows = []
+    for delay, y, sign, col, name, effect in buffs:
+        buff_rows.append(
+            f'<g class="r" {d(float(delay))}>'
+            f'<rect x="466" y="{y - 13}" width="16" height="16" fill="{col}"/>'
+            f'<text x="474" y="{y}" text-anchor="middle" font-family="{FONT_UI}" font-size="12" fill="{INK}">{sign}</text>'
+            f'<text x="492" y="{y}" font-family="{FONT_UI}" font-size="11" fill="{TEXT}">{escape(name)}</text>'
+            f'<text x="824" y="{y}" text-anchor="end" font-family="{FONT_BODY}" font-size="19" fill="{MUTED}">{escape(effect)}</text>'
             f'</g>'
         )
 
     body = f"""
-<defs>
-  <pattern id="about_grid" width="24" height="24" patternUnits="userSpaceOnUse">
-    <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#21262d" stroke-width="0.5" opacity="0.35"/>
-  </pattern>
-</defs>
-<rect width="{W}" height="{h}" rx="14" fill="{BG_MAIN}"/>
-<rect width="{W}" height="{h}" rx="14" fill="url(#about_grid)"/>
-<rect x="0.75" y="0.75" width="{W - 1.5}" height="{h - 1.5}" rx="13.25" fill="none" stroke="{BORDER}" stroke-width="1.5"/>
+{rpg_window(0, 0, W - 4, h, fill=BG, border=FRAME, bevel=FRAME_DIM, shadow=True)}
 
-<!-- Top Metadata Pill -->
+<!-- Header -->
 <g class="f" {d(0.1)}>
-  <rect class="live" x="48" y="36" width="7" height="7" rx="2" fill="{ACCENT}"/>
-  <text x="64" y="43" font-family="{MONO}" font-size="11" letter-spacing="1.5" fill="{TEXT_MUTED}">ABOUT ME // WHO I AM &amp; WHAT I DO</text>
+  {draw_sprite(ICON_STAR, {"G": GOLD, "W": "#ffffff"}, 34, 29, px=2)}
+  <text x="56" y="42" font-family="{FONT_TITLE}" font-size="15" fill="{GOLD}">CHARACTER SHEET</text>
+  <text x="840" y="40" text-anchor="end" font-family="{FONT_UI}" font-size="11" fill="{MUTED}">ALTS: @VANSHKALAWATIA / @DESPAIR0X00</text>
+  <line x1="32" y1="56" x2="842" y2="56" stroke="{FRAME_SOFT}" stroke-width="2" stroke-dasharray="6 4"/>
 </g>
 
-<!-- Big Editorial Title -->
-<text class="r" {d(0.2)} x="46" y="86" font-family="{SERIF}" font-size="36" fill="{TEXT_MAIN}">Who I Am <tspan font-style="italic" fill="{TEXT_SILVER}">&amp; What I Do</tspan></text>
+<!-- Left Column: Bio / Loadout -->
+<g class="f" {d(0.15)}>
+  <text x="36" y="88" font-family="{FONT_UI}" font-size="11" fill="{MUTED}">// PARTY INFO</text>
+</g>
+{''.join(stat_rows)}
 
-<!-- Divider Line -->
-<line x1="48" y1="108" x2="{W - 48}" y2="108" stroke="{BORDER}" stroke-width="1"/>
+<!-- Vertical Divider -->
+<line x1="436" y1="74" x2="436" y2="232" stroke="{FRAME_SOFT}" stroke-width="2" stroke-dasharray="4 4"/>
 
-<!-- Spacious Bullet Points (36px vertical stride) -->
-{''.join(point_svgs)}
+<!-- Right Column: Active Buffs & Debuffs (Memes!) -->
+<g class="f" {d(0.2)}>
+  <text x="466" y="88" font-family="{FONT_UI}" font-size="11" fill="{MUTED}">// ACTIVE BUFFS &amp; DEBUFFS</text>
+</g>
+{''.join(buff_rows)}
+
+<!-- Bottom Meme Footer Bar -->
+<g class="r" {d(0.55)}>
+  {pixel_box(34, 238, 808, 30, fill=PANEL, border=FRAME_SOFT)}
+  <text x="48" y="259" font-family="{FONT_BODY}" font-size="19" fill="{ORANGE}">LOADING TIP:</text>
+  <text x="150" y="259" font-family="{FONT_BODY}" font-size="19" fill="{TEXT}">If it breaks, blame DNS. If it's still broken, restart Docker.</text>
+  <text x="826" y="258" text-anchor="end" font-family="{FONT_UI}" font-size="10" fill="{MUTED}">[OK]</text>
+</g>
 """
-    write("about.svg", svg(W, h, body, ["serif", "serif-i", "sans", "mono"],
-                           "Who I Am & What I Do. Vansh Kalawatia - Backend Developer."))
+    write("about.svg", svg(W, h, body, ["title", "ui", "body"],
+                           "Character Sheet - Vansh Kalawatia stats, stack, buffs and debuffs."))
 
-# ---- 4 · ROADMAP QUEST CARD (roadmap.svg) -------------------------------------
-def roadmap():
-    if os.path.exists(ROADMAP_FILE):
-        rm_data = json.load(open(ROADMAP_FILE, "r", encoding="utf-8"))
-    else:
-        rm_data = {
-            "level": 0,
-            "title": "Foundation",
-            "status": "In Progress",
-            "unlocks": "You can start building. Not employable yet.",
-            "items": [
-                {"text": "Write Python functions, classes, and OOP without looking things up", "done": False},
-                {"text": "Handle exceptions, read and write files, and work with JSON", "done": False},
-                {"text": "Use virtual environments and pip", "done": False},
-                {"text": "Use Git daily: commit, branch, merge, resolve a conflict, push to GitHub", "done": False},
-                {"text": "Be comfortable in the terminal (navigate, run scripts, read logs)", "done": False},
-                {"text": "Explain how HTTP works: methods, status codes, headers, request and response", "done": False}
-            ]
-        }
-    
-    h = 380
+
+# ---- 3 · QUEST LOG / ROADMAP CARD (roadmap.svg) -------------------------------
+def roadmap(rm_data):
     level = rm_data.get("level", 0)
     title = rm_data.get("title", "Foundation")
     unlocks = rm_data.get("unlocks", "You can start building. Not employable yet.")
     items = rm_data.get("items", [])
-    
+
     total_items = len(items)
     done_items = sum(1 for it in items if it.get("done", False))
     pct = int((done_items / total_items) * 100) if total_items > 0 else 0
-    
-    bar_w = 160
-    bar_fill_w = max(4, int(bar_w * (pct / 100.0))) if done_items > 0 else 0
-    
+
+    # Render checklist items with clean wrapping so long quests never clip!
     item_svgs = []
-    start_y = 138
-    stride = 27
+    cur_y = 128
     for i, it in enumerate(items):
-        delay = 0.30 + i * 0.07
-        y = start_y + i * stride
+        delay = 0.25 + i * 0.06
         text = it.get("text", "")
         is_done = it.get("done", False)
-        
+        lines = wrap(text, 76)
+
         if is_done:
             box = (
-                f'<rect x="48" y="{y - 11}" width="14" height="14" rx="3.5" fill="#238636" stroke="#2ea043" stroke-width="1.2"/>'
-                f'<path d="M 51 {y - 4} L 54 {y - 1} L 59 {y - 7}" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+                f'<rect x="38" y="{cur_y - 14}" width="18" height="18" fill="{GREEN_DARK}" stroke="{GREEN}" stroke-width="2"/>'
+                f'{draw_sprite(ICON_CHECK, {"W": "#ffffff"}, 40, cur_y - 11, px=2)}'
             )
-            txt_color = TEXT_MUTED
-            txt_decor = ' text-decoration="line-through"'
+            txt_col = DIM
+            decor = ' text-decoration="line-through"'
         else:
-            box = f'<rect x="48" y="{y - 11}" width="14" height="14" rx="3.5" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1.2"/>'
-            txt_color = TEXT_MAIN
-            txt_decor = ""
-            
-        item_svgs.append(
-            f'<g class="r" {d(delay)}>'
-            f'{box}'
-            f'<text x="72" y="{y}" font-family="{SANS}" font-size="13.5" fill="{txt_color}"{txt_decor}>{escape(text)}</text>'
-            f'</g>'
+            box = (
+                f'<rect x="38" y="{cur_y - 14}" width="18" height="18" fill="{PANEL_DARK}" stroke="{FRAME_DIM}" stroke-width="2"/>'
+            )
+            txt_col = TEXT
+            decor = ""
+
+        t_lines = "".join(
+            f'<text x="68" y="{cur_y + li * 20}" font-family="{FONT_BODY}" font-size="21" fill="{txt_col}"{decor}>{escape(ln)}</text>'
+            for li, ln in enumerate(lines)
         )
-        
+        item_svgs.append(f'<g class="r" {d(delay)}>{box}{t_lines}</g>')
+        cur_y += 28 + (len(lines) - 1) * 20
+
+    # Dynamic height based on wrapped items!
+    unlock_y = cur_y + 14
+    h = unlock_y + 56
+
     body = f"""
-<defs>
-  <pattern id="roadmap_dots" x="0" y="0" width="16" height="16" patternUnits="userSpaceOnUse">
-    <circle cx="2" cy="2" r="1" fill="#21262d" opacity="0.6"/>
-  </pattern>
-</defs>
-<rect width="{W}" height="{h}" rx="14" fill="{BG_MAIN}"/>
-<rect width="{W}" height="{h}" rx="14" fill="url(#roadmap_dots)"/>
-<rect x="0.75" y="0.75" width="{W - 1.5}" height="{h - 1.5}" rx="13.25" fill="none" stroke="{BORDER}" stroke-width="1.5"/>
+{rpg_window(0, 0, W - 4, h, fill=BG, border=FRAME, bevel=FRAME_DIM, shadow=True)}
 
-<!-- Top Metadata Pill -->
+<!-- Top Header -->
 <g class="f" {d(0.1)}>
-  <rect class="live" x="48" y="34" width="7" height="7" rx="2" fill="#58a6ff"/>
-  <text x="64" y="41" font-family="{MONO}" font-size="11" letter-spacing="1.5" fill="{TEXT_MUTED}">BACKEND ROADMAP // QUEST LOG</text>
-  <text x="{W - 48}" y="41" text-anchor="end" font-family="{MONO}" font-size="11" letter-spacing="1" fill="{TEXT_MUTED}">{done_items}/{total_items} COMPLETED · {pct}%</text>
+  {draw_sprite(ICON_SCROLL, {"Y": GOLD, "W": TEXT, "G": GREEN, "C": CYAN}, 34, 28, px=2)}
+  <text x="58" y="42" font-family="{FONT_TITLE}" font-size="15" fill="{GOLD}">QUEST LOG</text>
+  <text x="840" y="40" text-anchor="end" font-family="{FONT_UI}" font-size="11" fill="{GREEN if pct == 100 else MUTED}">{done_items}/{total_items} CLEAR · {pct}%</text>
+  <line x1="32" y1="56" x2="842" y2="56" stroke="{FRAME_SOFT}" stroke-width="2" stroke-dasharray="6 4"/>
 </g>
 
-<!-- Big Editorial Title & Progress Bar -->
-<g class="r" {d(0.2)}>
-  <text x="46" y="86" font-family="{SERIF}" font-size="34" fill="{TEXT_MAIN}">Level {level}: <tspan font-style="italic" fill="{TEXT_SILVER}">{escape(title)}</tspan></text>
-  <rect x="{W - 48 - bar_w}" y="73" width="{bar_w}" height="6" rx="3" fill="#21262d"/>
-  {'<rect x="' + str(W - 48 - bar_w) + '" y="73" width="' + str(bar_fill_w) + '" height="6" rx="3" fill="#3fb950"/>' if bar_fill_w > 0 else ''}
+<!-- Active Quest Title + Segmented XP Bar -->
+<g class="r" {d(0.18)}>
+  <text x="36" y="90" font-family="{FONT_UI}" font-size="19" fill="{TEXT}">LVL {level}: <tspan fill="{CYAN}">{escape(title.upper())}</tspan></text>
+  <text x="630" y="88" text-anchor="end" font-family="{FONT_UI}" font-size="10" fill="{GOLD}">PROGRESS</text>
+  {pixel_bar(640, 74, 200, 18, pct, GREEN if pct == 100 else GOLD, segments=10)}
 </g>
 
-<!-- Divider Line -->
-<line x1="48" y1="108" x2="{W - 48}" y2="108" stroke="{BORDER}" stroke-width="1"/>
+<line x1="34" y1="104" x2="840" y2="104" stroke="{FRAME_SOFT}" stroke-width="2"/>
 
-<!-- Checklist Items -->
+<!-- Checklist Quests -->
 {''.join(item_svgs)}
 
-<!-- Unlocks Callout Container -->
-<g class="r" {d(0.75)}>
-  <rect x="48" y="310" width="{W - 96}" height="42" rx="8" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>
-  <text x="64" y="336" font-family="{MONO}" font-size="11" letter-spacing="1.5" fill="#f0883e">&#9889; UNLOCKS:</text>
-  <text x="160" y="336" font-family="{SANS}" font-size="13" fill="{TEXT_MAIN}">{escape(unlocks)}</text>
-  <text x="{W - 64}" y="336" text-anchor="end" font-family="{MONO}" font-size="11" fill="{TEXT_MUTED}">Back-end-Roadmap &#8599;</text>
+<!-- Reward / Unlocks Box -->
+<g class="r" {d(0.65)}>
+  {pixel_box(34, unlock_y, 808, 38, fill=PANEL, border=ORANGE)}
+  <text x="48" y="{unlock_y + 25}" font-family="{FONT_UI}" font-size="11" fill="{ORANGE}">UNLOCKS:</text>
+  <text x="148" y="{unlock_y + 26}" font-family="{FONT_BODY}" font-size="21" fill="{TEXT}">{escape(unlocks)}</text>
+  <text x="826" y="{unlock_y + 24}" text-anchor="end" font-family="{FONT_UI}" font-size="10" fill="{MUTED}">SIDE-QUEST: NO SKIPPING</text>
 </g>
 """
-    write("roadmap.svg", svg(W, h, body, ["serif", "serif-i", "sans", "mono"],
-                             f"Backend Roadmap - Level {level}: {title}"))
+    write("roadmap.svg", svg(W, h, body, ["title", "ui", "body"],
+                             f"Quest Log - Level {level}: {title} ({done_items}/{total_items} complete)"))
 
-# ---- 5 · HEATMAP (Monochrome Manga Noir) ---------------------------------------
-NOIR_LEVELS = ["#161b22", "#2d333b", "#444c56", "#768390", "#adbac7", "#f0f6fc"]
+
+# ---- 4 · GRIND LOG / CONTRIBUTION HEATMAP (heatmap.svg) -----------------------
+# Nostalgic RPG Emerald + rare Gold crit day!
+RPG_LEVELS = ["#1c2033", "#1b4332", "#2d6a4f", "#40916c", "#4ade80", "#ffd166"]
+
 
 def level_for(c):
     return 0 if c == 0 else 1 if c <= 3 else 2 if c <= 6 else 3 if c <= 10 else 4 if c <= 15 else 5
+
 
 def heatmap(data):
     days = data["days"]
     first = datetime.date.fromisoformat(days[0]["date"])
     lead = (first.weekday() + 1) % 7
-    cell, step, gx, gy = 12, 15, 44, 96
+    cell, step, gx, gy = 12, 15, 42, 86
     cells, months, seen = [], [], set()
     for i, day in enumerate(days):
         k = i + lead
@@ -403,83 +657,189 @@ def heatmap(data):
         date = datetime.date.fromisoformat(day["date"])
         if date.day <= 7 and (date.year, date.month) not in seen and row == 0:
             seen.add((date.year, date.month))
-            months.append((col, date.strftime("%b")))
+            months.append((col, date.strftime("%b").upper()))
         c = day["count"]
-        delay = 0.8 + col * 0.02 + row * 0.015
+        lv = level_for(c)
+        delay = 0.35 + col * 0.015 + row * 0.01
+        cx, cy = gx + col * step, gy + row * step
         cells.append(
-            f'<rect class="p" style="animation-delay:{delay:.2f}s" x="{gx + col * step}" y="{gy + row * step}" '
-            f'width="{cell}" height="{cell}" rx="3" fill="{NOIR_LEVELS[level_for(c)]}">'
-            f'<title>{day["date"]}: {c} contribution{"s" if c != 1 else ""}</title></rect>'
+            f'<rect class="p" style="animation-delay:{delay:.2f}s" x="{cx}" y="{cy}" '
+            f'width="{cell}" height="{cell}" fill="{RPG_LEVELS[lv]}">'
+            f'<title>{day["date"]}: {c} commit{"s" if c != 1 else ""}</title></rect>'
         )
+        # Tiny 16-bit top-left specular dot on active tiles
+        if lv >= 4:
+            cells.append(
+                f'<rect class="p" style="animation-delay:{delay:.2f}s" x="{cx + 2}" y="{cy + 2}" '
+                f'width="3" height="3" fill="#ffffff" opacity="0.45"/>'
+            )
+
     ncols = (len(days) + lead + 6) // 7
     right = gx + ncols * step - 3
     labels = "".join(
-        f'<text x="{gx + col * step}" y="{gy + 7 * step + 16}" font-family="{MONO}" font-size="11" fill="{TEXT_MUTED}">{m}</text>'
-        for col, m in months if col < ncols - 8
+        f'<text x="{gx + col * step}" y="{gy + 7 * step + 16}" font-family="{FONT_UI}" font-size="9.5" fill="{MUTED}">{m}</text>'
+        for col, m in months if col < ncols - 12
     )
-    legend_x = right - len(NOIR_LEVELS) * 14
+
+    legend_x = right - len(RPG_LEVELS) * 15
     legend = "".join(
-        f'<rect x="{legend_x + i * 14}" y="{gy + 7 * step + 6}" width="11" height="11" rx="2.5" fill="{c}"/>'
-        for i, c in enumerate(NOIR_LEVELS)
+        f'<rect x="{legend_x + i * 15}" y="{gy + 7 * step + 6}" width="11" height="11" fill="{c}"/>'
+        for i, c in enumerate(RPG_LEVELS)
     )
-    h = gy + 7 * step + 44
+
+    total = data.get("total_contributions", 0)
+    longest = data.get("longest_streak", {}).get("length", 0)
+    best = data.get("best_day", {})
+    best_cnt = best.get("count", 0)
+    best_date = best.get("date", "")
+
+    h = gy + 7 * step + 70
     body = f"""
-<rect width="{W}" height="{h}" rx="14" fill="{BG_MAIN}"/>
-<rect x="0.75" y="0.75" width="{W - 1.5}" height="{h - 1.5}" rx="13.25" fill="none" stroke="{BORDER}" stroke-width="1.5"/>
-<text class="r" {d(0.5)} x="42" y="62" font-family="{SERIF}" font-size="34" fill="{TEXT_MAIN}">Every day, <tspan font-style="italic" fill="{ACCENT}">in ink</tspan></text>
-<text class="f" {d(0.5)} x="{right}" y="60" text-anchor="end" font-family="{MONO}" font-size="12" letter-spacing="1" fill="{TEXT_MUTED}">{data["total_contributions"]:,} COMMITS · REFRESHED DAILY</text>
+{rpg_window(0, 0, W - 4, h, fill=BG, border=FRAME, bevel=FRAME_DIM, shadow=True)}
+
+<!-- Header -->
+<g class="f" {d(0.1)}>
+  <rect x="34" y="29" width="12" height="12" fill="{GREEN}"/>
+  <rect x="36" y="31" width="4" height="4" fill="#ffffff" opacity="0.5"/>
+  <text x="56" y="42" font-family="{FONT_TITLE}" font-size="15" fill="{GOLD}">GRIND LOG</text>
+  <text x="{right}" y="40" text-anchor="end" font-family="{FONT_UI}" font-size="11" fill="{MUTED}">{total:,} XP  ·  MAX STREAK: {longest}D  ·  LIVE</text>
+  <line x1="32" y1="56" x2="842" y2="56" stroke="{FRAME_SOFT}" stroke-width="2" stroke-dasharray="6 4"/>
+</g>
+
+<!-- Pixel Grid -->
 {''.join(cells)}
-<g class="f" {d(1.8)}>{labels}
-<text x="{legend_x - 8}" y="{gy + 7 * step + 16}" text-anchor="end" font-family="{MONO}" font-size="11" fill="{TEXT_MUTED}">less</text>
-{legend}
-<text x="{legend_x + len(NOIR_LEVELS) * 14 + 2}" y="{gy + 7 * step + 16}" font-family="{MONO}" font-size="11" fill="{TEXT_MUTED}">more</text></g>
-"""
-    write("heatmap.svg", svg(W, h, body, ["serif", "serif-i", "mono"],
-                             f'Contribution graph in noir: {data["total_contributions"]:,} contributions in the last year'))
 
-# ---- 5 · REPOSITORY CARDS ------------------------------------------------------
-REPO_W, REPO_H = 285.333, 176
+<!-- Month Labels + Legend -->
+<g class="f" {d(0.9)}>
+  {labels}
+  <text x="{legend_x - 8}" y="{gy + 7 * step + 15}" text-anchor="end" font-family="{FONT_UI}" font-size="9" fill="{MUTED}">NOOB</text>
+  {legend}
+  <text x="{legend_x + len(RPG_LEVELS) * 15 + 4}" y="{gy + 7 * step + 15}" font-family="{FONT_UI}" font-size="9" fill="{GOLD}">CRIT</text>
+</g>
 
-REAL_REPOS = [
-    ("Phase-1-First-Real-Tools", "Production CLI tools with persistent storage, JSON, file I/O & API integration.", "Python", "#ffffff", "active"),
-    ("Back-end-Roadmap", "Backend developer roadmap 2026: APIs, PostgreSQL, Redis, Docker & system design.", "System Design", "#c9d1d9", "active"),
-    ("DSA-Leetcode-Python", "Algorithmic mastery, data structures & daily LeetCode interview patterns.", "Python", "#8b949e", "active"),
-]
-
-def repo_card(i, name, desc, lang, tag_color, meta_tag):
-    delay = 1.6 + i * 0.12
-    meta = f"{lang}  ·  {meta_tag}"
-    body = f"""
-<rect width="{REPO_W}" height="{REPO_H}" rx="14" fill="{SURFACE}"/>
-<rect x="0.75" y="0.75" width="{REPO_W - 1.5}" height="{REPO_H - 1.5}" rx="13.25" fill="none" stroke="{BORDER}" stroke-width="1.5"/>
-<g class="r" {d(delay)}>
-  <rect x="22" y="30" width="8" height="8" rx="2" fill="{tag_color}"/>
-  <text x="38" y="39" font-family="{SANS}" font-weight="600" font-size="15.5" fill="{TEXT_MAIN}">{escape(name)}</text>
-  {text_lines(22, 72, wrap(desc, 32), 20, f'font-family="{SANS}" font-size="13" fill="{TEXT_SILVER}"')}
-  <text x="22" y="{REPO_H - 22}" font-family="{MONO}" font-size="11" fill="{TEXT_MUTED}">{escape(meta)}</text>
-  <text x="{REPO_W - 28}" y="{REPO_H - 22}" font-family="{MONO}" font-size="13" fill="{ACCENT}">↗</text>
+<!-- Tiny Meme Record Strip -->
+<g class="r" {d(1.0)}>
+  <line x1="32" y1="{h - 40}" x2="842" y2="{h - 40}" stroke="{FRAME_SOFT}" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="42" y="{h - 19}" font-family="{FONT_BODY}" font-size="19" fill="{GOLD}">HIGH SCORE:</text>
+  <text x="142" y="{h - 19}" font-family="{FONT_BODY}" font-size="19" fill="{TEXT}">{best_cnt} commits on {best_date} (definitely slept 8 hours)</text>
+  <text x="{right}" y="{h - 20}" text-anchor="end" font-family="{FONT_UI}" font-size="9" fill="{MUTED}">DAILY SYNC</text>
 </g>
 """
-    write(f"repo-{name}.svg", svg(REPO_W, REPO_H, body, ["sans", "sans-b", "mono"], f"{name}: {desc}",
+    write("heatmap.svg", svg(W, h, body, ["title", "ui", "body"],
+                             f"Grind Log: {total:,} GitHub contributions in the last year"))
+
+
+# ---- 5 · SECTION TITLE (title-coding-dark.svg / light.svg) --------------------
+def section_title(theme):
+    fg = GOLD if theme == "dark" else "#1e2235"
+    sub = MUTED if theme == "dark" else "#4f5670"
+    line_col = FRAME_SOFT if theme == "dark" else "#c7cde0"
+    body = (
+        f'<g class="r" {d(0.2)}>'
+        f'{draw_sprite(ICON_SWORD, {"W": "#f4efe6" if theme == "dark" else "#1e2235", "C": CYAN, "G": GOLD}, 4, 21, px=3)}'
+        f'<text x="38" y="38" font-family="{FONT_TITLE}" font-size="16" fill="{fg}">EQUIPPED ITEMS</text>'
+        f'<line x1="286" y1="31" x2="740" y2="31" stroke="{line_col}" stroke-width="3" stroke-dasharray="8 6"/>'
+        f'<text x="874" y="36" text-anchor="end" font-family="{FONT_UI}" font-size="11" fill="{sub}">3 SLOTS USED</text>'
+        f'</g>'
+    )
+    write(f"title-coding-{theme}.svg", svg(W, 52, body, ["title", "ui"], "Equipped Items - Featured Repositories", bottom=4))
+
+
+# ---- 6 · INVENTORY / REPO CARDS (repo-*.svg) ----------------------------------
+REPO_W, REPO_H = 285.333, 206
+
+REAL_REPOS = [
+    (
+        "Phase-1-First-Real-Tools",
+        "CLI tools with JSON & file I/O. Works (mostly).",
+        "PYTHON",
+        "COMMON",
+        GREEN,
+        ICON_WRENCH,
+        {"C": CYAN},
+    ),
+    (
+        "Back-end-Roadmap",
+        "APIs, Postgres, Redis & Docker. Grind to Senior.",
+        "ROADMAP",
+        "RARE",
+        GOLD,
+        ICON_SCROLL,
+        {"Y": GOLD, "W": TEXT, "G": GREEN, "C": CYAN},
+    ),
+    (
+        "DSA-Leetcode-Python",
+        "Daily LeetCode pain. Big-O haunts my dreams.",
+        "PYTHON",
+        "DAILY",
+        PINK,
+        ICON_SWORD,
+        {"W": TEXT, "C": CYAN, "G": GOLD},
+    ),
+]
+
+
+def repo_card(i, name, desc, lang, rarity, tag_col, icon_grid, icon_pal):
+    delay = 0.4 + i * 0.12
+    w_box = REPO_W - 4
+    display_name = name.replace("-", " ")
+    name_lines = wrap(display_name, 16)
+    if len(name_lines) > 2:
+        name_lines = name_lines[:2]
+    desc_lines = wrap(desc, 27)
+
+    name_y = 70
+    name_svg = "".join(
+        f'<text x="22" y="{name_y + idx * 18}" font-family="{FONT_UI}" font-size="12" fill="{TEXT}">{escape(ln)}</text>'
+        for idx, ln in enumerate(name_lines)
+    )
+    desc_y = 114
+    desc_svg = "".join(
+        f'<text x="22" y="{desc_y + idx * 20}" font-family="{FONT_BODY}" font-size="19" fill="{MUTED}">{escape(ln)}</text>'
+        for idx, ln in enumerate(desc_lines)
+    )
+
+    body = f"""
+{rpg_window(0, 0, w_box, REPO_H, fill=BG, border=FRAME, bevel=FRAME_DIM, shadow=True)}
+
+<g class="r" {d(delay)}>
+  <!-- Top Slot Tag + Rarity -->
+  <text x="22" y="34" font-family="{FONT_UI}" font-size="10" fill="{MUTED}">SLOT 0{i + 1}</text>
+  <rect x="{w_box - 86}" y="20" width="66" height="19" fill="{tag_col}"/>
+  <text x="{w_box - 53}" y="34" text-anchor="middle" font-family="{FONT_UI}" font-size="9.5" fill="{INK}">{rarity}</text>
+
+  <!-- Tiny Pixel Item Icon -->
+  <rect x="{w_box - 52}" y="54" width="32" height="32" fill="{PANEL}" stroke="{FRAME_SOFT}" stroke-width="2"/>
+  {draw_sprite(icon_grid, icon_pal, w_box - 48, 59, px=3)}
+
+  <!-- Repo Name & Meme Blurb -->
+  {name_svg}
+  {desc_svg}
+
+  <!-- Bottom Action Bar -->
+  <line x1="20" y1="{REPO_H - 42}" x2="{w_box - 20}" y2="{REPO_H - 42}" stroke="{FRAME_SOFT}" stroke-width="2"/>
+  <text x="22" y="{REPO_H - 20}" font-family="{FONT_UI}" font-size="10" fill="{tag_col}">{lang}</text>
+  <text x="{w_box - 34}" y="{REPO_H - 20}" text-anchor="end" font-family="{FONT_UI}" font-size="10" fill="{TEXT}">OPEN</text>
+  {draw_sprite(ICON_CURSOR, {"G": GOLD}, w_box - 28, REPO_H - 30, px=2, cls="nudge")}
+</g>
+"""
+    write(f"repo-{name}.svg", svg(REPO_W, REPO_H, body, ["ui", "body"], f"{name}: {desc}",
                                   left=4 * i, right=8 - 4 * i))
 
-# ---- 6 · SECTION TITLES --------------------------------------------------------
-def section_title(text, italic, theme):
-    fg = TEXT_MAIN if theme == "dark" else "#111111"
-    body = (
-        f'<text class="r" {d(1.4)} x="2" y="46" font-family="{SERIF}" font-size="37" fill="{fg}">{escape(text)} '
-        f'<tspan font-style="italic">{escape(italic)}</tspan></text>'
-    )
-    write(f"title-coding-{theme}.svg", svg(W, 64, body, ["serif", "serif-i"], f"{text} {italic}", bottom=0))
 
 if __name__ == "__main__":
-    data = json.load(open(DATA, "r", encoding="utf-8"))
-    hero()
+    contrib_data = json.load(open(DATA, "r", encoding="utf-8"))
+    if os.path.exists(ROADMAP_FILE):
+        rm_data = json.load(open(ROADMAP_FILE, "r", encoding="utf-8"))
+    else:
+        rm_data = {"level": 0, "title": "Foundation", "unlocks": "You can start building.", "items": []}
+
+    hero(contrib_data, rm_data)
     about_me()
-    roadmap()
-    heatmap(data)
-    for i, (name, desc, lang, color, meta_tag) in enumerate(REAL_REPOS):
-        repo_card(i, name, desc, lang, color, meta_tag)
-    section_title("Featured", "repositories", "dark")
-    section_title("Featured", "repositories", "light")
-    print("Done rendering all cards with Chromatic ASCII Avatar!")
+    roadmap(rm_data)
+    heatmap(contrib_data)
+    for i, item in enumerate(REAL_REPOS):
+        repo_card(i, *item)
+    section_title("dark")
+    section_title("light")
+    print("Done rendering Retro RPG profile cards!")
