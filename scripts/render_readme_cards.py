@@ -6,7 +6,6 @@ Style: Cozy 16-bit SNES / GBA Retro RPG — simple, crisp, spacious, with dev me
 Cards generated:
 - hero.svg                          (Character Title Card + pixel-art cat portrait + HP/MP/XP)
 - about.svg                         (Character Sheet + Active Buffs & Debuffs memes)
-- roadmap.svg                       (Quest Log — live-driven from data/roadmap.json)
 - heatmap.svg                       (Grind Log — live GitHub contributions from data/contributions.json)
 - title-coding-dark.svg / light.svg (Equipped Items section header)
 - repo-Phase-1-First-Real-Tools.svg (Inventory Slot 01)
@@ -24,7 +23,6 @@ from PIL import Image, ImageEnhance
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 DATA = os.path.join(ROOT, "data", "contributions.json")
-ROADMAP_FILE = os.path.join(ROOT, "data", "roadmap.json")
 OUT = os.path.join(ROOT, "cards")
 FONTS = os.path.join(ROOT, "fonts")
 AVATAR_CLEAN = os.path.join(ROOT, "assets", "avatar_clean.png")
@@ -375,14 +373,13 @@ def cat_pixel_sprite(base_x, base_y, target_w=38, target_h=34, px=5):
 
 
 # ---- 1 · HERO CARD (hero.svg) -------------------------------------------------
-def hero(contrib_data, roadmap_data):
+def hero(contrib_data):
     h = 334
     total_commits = contrib_data.get("total_contributions", 0)
-    rm_items = roadmap_data.get("items", [])
-    rm_done = sum(1 for it in rm_items if it.get("done", False))
-    rm_total = len(rm_items) or 1
-    rm_pct = int((rm_done / rm_total) * 100)
-    lvl = roadmap_data.get("level", 0)
+    xp_per_lvl = 50
+    lvl = total_commits // xp_per_lvl
+    xp_cur = total_commits % xp_per_lvl
+    xp_pct = int((xp_cur / xp_per_lvl) * 100)
 
     # Portrait box on right side (flush bottom framing so cat peeks out like an SNES portrait)
     px_size = 5
@@ -439,8 +436,8 @@ def hero(contrib_data, roadmap_data):
   <text x="302" y="233" font-family="{FONT_BODY}" font-size="18" fill="{TEXT}">42/100 (37 TABS OPEN)</text>
 
   <text x="34" y="257" font-family="{FONT_UI}" font-size="11" fill="{GOLD}">XP</text>
-  {pixel_bar(70, 245, 220, 15, max(rm_pct, 12 if total_commits > 0 else 0), GOLD, segments=10)}
-  <text x="302" y="257" font-family="{FONT_BODY}" font-size="18" fill="{TEXT}">{total_commits} COMMITS · QST {rm_done}/{rm_total}</text>
+  {pixel_bar(70, 245, 220, 15, xp_pct, GOLD, segments=10)}
+  <text x="302" y="257" font-family="{FONT_BODY}" font-size="18" fill="{TEXT}">{total_commits} XP ({xp_cur}/{xp_per_lvl} TO LV.{lvl + 1})</text>
 </g>
 
 <!-- Meme Dialogue Box at Bottom Left -->
@@ -556,87 +553,7 @@ def about_me():
                            "Character Sheet - Vansh Kalawatia stats, stack, buffs and debuffs."))
 
 
-# ---- 3 · QUEST LOG / ROADMAP CARD (roadmap.svg) -------------------------------
-def roadmap(rm_data):
-    level = rm_data.get("level", 0)
-    title = rm_data.get("title", "Foundation")
-    unlocks = rm_data.get("unlocks", "You can start building. Not employable yet.")
-    items = rm_data.get("items", [])
-
-    total_items = len(items)
-    done_items = sum(1 for it in items if it.get("done", False))
-    pct = int((done_items / total_items) * 100) if total_items > 0 else 0
-
-    # Render checklist items with clean wrapping so long quests never clip!
-    item_svgs = []
-    cur_y = 128
-    for i, it in enumerate(items):
-        delay = 0.25 + i * 0.06
-        text = it.get("text", "")
-        is_done = it.get("done", False)
-        lines = wrap(text, 76)
-
-        if is_done:
-            box = (
-                f'<rect x="38" y="{cur_y - 14}" width="18" height="18" fill="{GREEN_DARK}" stroke="{GREEN}" stroke-width="2"/>'
-                f'{draw_sprite(ICON_CHECK, {"W": "#ffffff"}, 40, cur_y - 11, px=2)}'
-            )
-            txt_col = DIM
-            decor = ' text-decoration="line-through"'
-        else:
-            box = (
-                f'<rect x="38" y="{cur_y - 14}" width="18" height="18" fill="{PANEL_DARK}" stroke="{FRAME_DIM}" stroke-width="2"/>'
-            )
-            txt_col = TEXT
-            decor = ""
-
-        t_lines = "".join(
-            f'<text x="68" y="{cur_y + li * 20}" font-family="{FONT_BODY}" font-size="21" fill="{txt_col}"{decor}>{escape(ln)}</text>'
-            for li, ln in enumerate(lines)
-        )
-        item_svgs.append(f'<g class="r" {d(delay)}>{box}{t_lines}</g>')
-        cur_y += 28 + (len(lines) - 1) * 20
-
-    # Dynamic height based on wrapped items!
-    unlock_y = cur_y + 14
-    h = unlock_y + 56
-
-    body = f"""
-{rpg_window(0, 0, W - 4, h, fill=BG, border=FRAME, bevel=FRAME_DIM, shadow=True)}
-
-<!-- Top Header -->
-<g class="f" {d(0.1)}>
-  {draw_sprite(ICON_SCROLL, {"Y": GOLD, "W": TEXT, "G": GREEN, "C": CYAN}, 34, 28, px=2)}
-  <text x="58" y="42" font-family="{FONT_TITLE}" font-size="15" fill="{GOLD}">QUEST LOG</text>
-  <text x="840" y="40" text-anchor="end" font-family="{FONT_UI}" font-size="11" fill="{GREEN if pct == 100 else MUTED}">{done_items}/{total_items} CLEAR · {pct}%</text>
-  <line x1="32" y1="56" x2="842" y2="56" stroke="{FRAME_SOFT}" stroke-width="2" stroke-dasharray="6 4"/>
-</g>
-
-<!-- Active Quest Title + Segmented XP Bar -->
-<g class="r" {d(0.18)}>
-  <text x="36" y="90" font-family="{FONT_UI}" font-size="19" fill="{TEXT}">LVL {level}: <tspan fill="{CYAN}">{escape(title.upper())}</tspan></text>
-  <text x="630" y="88" text-anchor="end" font-family="{FONT_UI}" font-size="10" fill="{GOLD}">PROGRESS</text>
-  {pixel_bar(640, 74, 200, 18, pct, GREEN if pct == 100 else GOLD, segments=10)}
-</g>
-
-<line x1="34" y1="104" x2="840" y2="104" stroke="{FRAME_SOFT}" stroke-width="2"/>
-
-<!-- Checklist Quests -->
-{''.join(item_svgs)}
-
-<!-- Reward / Unlocks Box -->
-<g class="r" {d(0.65)}>
-  {pixel_box(34, unlock_y, 808, 38, fill=PANEL, border=ORANGE)}
-  <text x="48" y="{unlock_y + 25}" font-family="{FONT_UI}" font-size="11" fill="{ORANGE}">UNLOCKS:</text>
-  <text x="148" y="{unlock_y + 26}" font-family="{FONT_BODY}" font-size="21" fill="{TEXT}">{escape(unlocks)}</text>
-  <text x="826" y="{unlock_y + 24}" text-anchor="end" font-family="{FONT_UI}" font-size="10" fill="{MUTED}">SIDE-QUEST: NO SKIPPING</text>
-</g>
-"""
-    write("roadmap.svg", svg(W, h, body, ["title", "ui", "body"],
-                             f"Quest Log - Level {level}: {title} ({done_items}/{total_items} complete)"))
-
-
-# ---- 4 · GRIND LOG / CONTRIBUTION HEATMAP (heatmap.svg) -----------------------
+# ---- 3 · GRIND LOG / CONTRIBUTION HEATMAP (heatmap.svg) -----------------------
 # Nostalgic RPG Emerald + rare Gold crit day!
 RPG_LEVELS = ["#1c2033", "#1b4332", "#2d6a4f", "#40916c", "#4ade80", "#ffd166"]
 
@@ -829,14 +746,8 @@ def repo_card(i, name, desc, lang, rarity, tag_col, icon_grid, icon_pal):
 
 if __name__ == "__main__":
     contrib_data = json.load(open(DATA, "r", encoding="utf-8"))
-    if os.path.exists(ROADMAP_FILE):
-        rm_data = json.load(open(ROADMAP_FILE, "r", encoding="utf-8"))
-    else:
-        rm_data = {"level": 0, "title": "Foundation", "unlocks": "You can start building.", "items": []}
-
-    hero(contrib_data, rm_data)
+    hero(contrib_data)
     about_me()
-    roadmap(rm_data)
     heatmap(contrib_data)
     for i, item in enumerate(REAL_REPOS):
         repo_card(i, *item)
