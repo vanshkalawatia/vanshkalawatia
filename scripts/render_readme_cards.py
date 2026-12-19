@@ -45,11 +45,9 @@ DIM = "#6d80c4"          # Subtle secondary / completed text
 
 GOLD = "#ffd166"         # XP, titles, stars, cursor
 GREEN = "#4ade80"        # HP, done, high grind
-GREEN_DARK = "#1f6f43"   # Checked box fill
 CYAN = "#5eead4"         # MP, stack, info
 PINK = "#ff6b81"         # Hearts, debuffs, crit alerts
 ORANGE = "#ff9f43"       # Coffee, unlocks, tips
-BLUE = "#7aa2f7"         # Quest accents
 
 W = 880
 BOTTOM = 14
@@ -283,23 +281,6 @@ ICON_DOWN = [
     "..GGG..",
     "...G...",
 ]
-ICON_CHECK = [
-    "......W",
-    ".....WW",
-    "W...WW.",
-    "WW.WW..",
-    ".WWW...",
-    "..W....",
-]
-ICON_COFFEE = [
-    ".S...S.",
-    "..S.S..",
-    "BBBBBB.",
-    "BWWWWBB",
-    "BCCCCBB",
-    "BWWWWB.",
-    ".BBBB..",
-]
 ICON_WRENCH = [
     "...CC.CC",
     "..CCCCCC",
@@ -326,14 +307,6 @@ ICON_SWORD = [
     "..GGG...",
     ".GG.G...",
     "G.......",
-]
-ICON_SKULL_NOTE = [
-    "..YYY..",
-    ".YKKKY.",
-    ".YKKKY.",
-    "..YYY..",
-    "...K...",
-    "..YYY..",
 ]
 
 
