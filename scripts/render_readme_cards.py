@@ -744,6 +744,69 @@ def repo_card(i, name, desc, lang, rarity, tag_col, icon_grid, icon_pal):
                                   left=4 * i, right=8 - 4 * i))
 
 
+# ---- 7 · SOCIALS ACTION BAR (social-*.svg, 4 x 25% = 880px) -------------------
+ICON_MAIL = [
+    "YYYYYYY",
+    "YY...YY",
+    "Y.Y.Y.Y",
+    "Y..Y..Y",
+    "Y.....Y",
+    "YYYYYYY",
+]
+ICON_LINKEDIN = [
+    "CCCCCCC",
+    "C.C...C",
+    "C.CC.CC",
+    "C.C.C.C",
+    "C.C...C",
+    "CCCCCCC",
+]
+ICON_CAT = [
+    ".G...G.",
+    "GGGGGGG",
+    "G.GGG.G",
+    "GGGGGGG",
+    ".GGGGG.",
+    "..G.G..",
+]
+ICON_GHOST = [
+    ".PPPPP.",
+    "PPPPPPP",
+    "PKPPKPP",
+    "PPPPPPP",
+    "PPPPPPP",
+    "P.P.P.P",
+]
+
+SOCIALS = [
+    ("linkedin", "LINKEDIN", CYAN, ICON_LINKEDIN, {"C": CYAN}),
+    ("email", "EMAIL", ORANGE, ICON_MAIL, {"Y": ORANGE}),
+    ("github", "GITHUB", GREEN, ICON_CAT, {"G": GREEN}),
+    ("despair0x00", "DESPAIR0X00", PINK, ICON_GHOST, {"P": PINK, "K": INK}),
+]
+
+
+def social_button(i, slug, label, col, icon_grid, icon_pal):
+    delay = 0.7 + i * 0.08
+    # 4 buttons totaling 880px: each SVG is 220px wide (212 content + 8 distributed offset)
+    slot_w = 212
+    box_w = 208  # leaves 4px right for shadow
+    box_h = 52
+    left = round((8 / 3) * i, 3)
+    right = round(8 - left, 3)
+
+    body = f"""
+{rpg_window(0, 0, box_w, box_h, fill=BG, border=FRAME, bevel=col, shadow=True)}
+<g class="r" {d(delay)}>
+  {draw_sprite(icon_grid, icon_pal, 20, 17, px=3)}
+  <text x="50" y="31" font-family="{FONT_UI}" font-size="12" fill="{TEXT}">{escape(label)}</text>
+  {draw_sprite(ICON_CURSOR, {"G": col}, box_w - 24, 19, px=2, cls="blink")}
+</g>
+"""
+    write(f"social-{slug}.svg", svg(slot_w, box_h, body, ["ui"], f"{label}",
+                                    left=left, right=right, bottom=8))
+
+
 if __name__ == "__main__":
     contrib_data = json.load(open(DATA, "r", encoding="utf-8"))
     hero(contrib_data)
@@ -753,4 +816,6 @@ if __name__ == "__main__":
         repo_card(i, *item)
     section_title("dark")
     section_title("light")
+    for i, item in enumerate(SOCIALS):
+        social_button(i, *item)
     print("Done rendering Retro RPG profile cards!")
